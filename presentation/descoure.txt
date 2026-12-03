@@ -1,0 +1,261 @@
+# Présentation : Segmentation d'instances avec Mask R-CNN et comptage d'objets
+
+## Diapositive 1 – Titre
+Bonjour à tous.
+
+Aujourd'hui, je vais vous présenter mon projet de vision par ordinateur, qui porte sur la segmentation d'instances avec Mask R-CNN pour le comptage automatique des objets.
+
+Je vais vous présenter le principe, l'implémentation avec MATLAB et les résultats obtenus.
+
+## Diapositive 2 – Plan
+Voici le plan de ma présentation.
+
+Je vais commencer par une introduction, puis présenter quelques notions de base et l'état de l'art.
+
+Ensuite, je vais expliquer la méthode, l'implémentation et les expériences réalisées, avant de terminer par un bilan.
+
+## Diapositive 3 – Introduction
+Pour commencer, je vais expliquer le problème que j'ai voulu résoudre et pourquoi j'ai choisi cette approche.
+
+## Diapositive 4 – Le problème
+Le problème est assez simple.
+
+Lorsqu'une image contient beaucoup d'objets, les compter manuellement peut prendre du temps.
+
+De plus, lorsque les objets sont proches ou se croisent, il devient difficile de les distinguer.
+
+L'objectif de mon projet est donc de détecter chaque objet, de le séparer des autres et de réaliser un comptage automatique.
+
+## Diapositive 5 – Démarche
+Pour réaliser ce projet, j'ai suivi six grandes étapes.
+
+J'ai commencé par préparer l'environnement et le modèle pré-entraîné.
+
+Ensuite, j'ai testé le comptage sur des images, des dossiers et des vidéos.
+
+Après cela, j'ai amélioré le modèle avec le dataset Penn-Fudan, puis j'ai évalué les résultats.
+
+## Diapositive 6 – Notions de base
+Avant de continuer, il faut comprendre la différence entre quelques techniques.
+
+La classification permet de reconnaître le contenu d'une image.
+
+La détection permet de localiser les objets avec des rectangles.
+
+La segmentation sémantique identifie les différentes catégories de pixels.
+
+Enfin, la segmentation d'instances permet de séparer chaque objet individuellement.
+
+C'est cette dernière technique que j'utilise dans mon projet.
+
+## Diapositive 7 – Transition
+Maintenant que nous avons vu les notions de base, passons à l'état de l'art.
+
+## Diapositive 8 – État de l'art
+Plusieurs modèles ont été développés pour améliorer la détection des objets.
+
+Nous avons notamment R-CNN, Fast R-CNN et Faster R-CNN.
+
+Ensuite, Mask R-CNN a apporté une amélioration importante en ajoutant une branche dédiée à la segmentation des objets.
+
+C'est ce modèle que j'ai choisi pour mon travail.
+
+## Diapositive 9 – Architecture
+Voici le fonctionnement général de Mask R-CNN.
+
+Premièrement, le modèle reçoit une image.
+
+Ensuite, il extrait les caractéristiques importantes et propose des régions contenant des objets.
+
+Puis, il prédit la classe, la position et le masque de chaque objet.
+
+À la fin, nous pouvons compter les objets détectés.
+
+## Diapositive 10 – Les détails importants
+Ici, je présente trois éléments importants.
+
+Premièrement, RoIAlign permet de mieux conserver la position des objets.
+
+Deuxièmement, le modèle génère un masque pour chaque objet.
+
+Enfin, pendant l'entraînement, plusieurs fonctions de perte permettent d'améliorer la classification, la position et la segmentation.
+
+## Diapositive 11 – Transition vers la méthode
+Après avoir présenté le modèle, je vais maintenant expliquer comment j'ai réalisé le comptage.
+
+## Diapositive 12 – Méthode de comptage
+La méthode est composée de cinq étapes.
+
+On commence par donner une image au modèle.
+
+Mask R-CNN génère ensuite les masques et les scores de confiance.
+
+On garde les détections suffisamment fiables, on supprime les doublons et finalement, on calcule le nombre total d'objets.
+
+## Diapositive 13 – Évaluation
+Pour évaluer les performances, j'utilise deux familles de métriques.
+
+La première concerne le comptage, avec la MAE et la RMSE, qui mesurent les erreurs.
+
+La deuxième concerne la qualité de la détection, avec la précision, le rappel et le F1-score.
+
+Cela permet de vérifier non seulement le nombre d'objets, mais aussi la qualité des détections.
+
+## Diapositive 14 – Transition MATLAB
+Maintenant, passons à la partie pratique et à l'implémentation avec MATLAB.
+
+## Diapositive 15 – Environnement
+Pour réaliser ce projet, j'ai utilisé MATLAB R2026b.
+
+J'ai également utilisé les bibliothèques de Deep Learning et de Computer Vision.
+
+Un point important : je n'avais pas de GPU disponible. J'ai donc réalisé les expériences sur CPU.
+
+Cela a augmenté le temps de calcul, avec environ sept secondes pour traiter une image.
+
+## Diapositive 16 – Organisation du code
+Pour organiser le projet, j'ai développé une fonction centrale appelée countObjects.
+
+L'avantage est que je peux réutiliser cette fonction pour traiter une seule image, un dossier ou une vidéo.
+
+J'ai également séparé les parties concernant les données, l'entraînement et l'évaluation.
+
+Cela rend le code plus facile à comprendre et à maintenir.
+
+## Diapositive 17 – Transition vers les expériences
+Maintenant, je vais vous présenter les datasets utilisés et les différentes expériences réalisées.
+
+## Diapositive 18 – Jeux de données
+J'ai principalement utilisé deux datasets.
+
+Le premier est MS COCO, qui contient plusieurs catégories d'objets et qui sert de base au modèle pré-entraîné.
+
+Le deuxième est Penn-Fudan, qui contient des images de piétons.
+
+J'ai utilisé Penn-Fudan pour adapter le modèle à la détection et au comptage des personnes.
+
+J'ai également identifié d'autres datasets pour les futures extensions.
+
+## Diapositive 19 – Test sur une image
+Commençons par un premier test sur une seule image.
+
+Comme vous pouvez le voir, le modèle a détecté sept personnes alors qu'il y en avait réellement six.
+
+Cette erreur est liée au chevauchement entre deux personnes.
+
+Le modèle a considéré une partie des bras comme une personne supplémentaire.
+
+## Diapositive 20 – Test sur un dossier
+Ensuite, j'ai testé le modèle sur les 170 images de Penn-Fudan.
+
+Le modèle pré-entraîné sur COCO a compté 1 058 personnes, alors que le nombre réel était de 423.
+
+On remarque donc un surcomptage important.
+
+Cela montre que le modèle pré-entraîné n'est pas toujours adapté à la définition des objets dans un nouveau dataset.
+
+## Diapositive 21 – Test sur une vidéo
+J'ai également réalisé un test sur une vidéo contenant des voitures.
+
+On remarque que le nombre de voitures change brusquement d'une image à une autre.
+
+La principale raison est que chaque image est traitée indépendamment, sans système de suivi des objets.
+
+C'est donc une limite à améliorer.
+
+## Diapositive 22 – Affinage du modèle
+Pour améliorer les résultats, j'ai décidé d'affiner le modèle avec Penn-Fudan.
+
+J'ai utilisé 120 images pour l'entraînement, 20 pour la validation et 30 pour le test.
+
+J'ai conservé le réseau de base ResNet-50 et adapté les autres parties du modèle à une seule classe : pedestrian.
+
+L'entraînement a été réalisé sur CPU.
+
+## Diapositive 23 – Courbe d'apprentissage
+Voici la courbe d'apprentissage après trois époques.
+
+On remarque que la perte totale diminue de 2,83 à 0,78.
+
+Cela montre que le modèle apprend progressivement.
+
+Cependant, la courbe reste un peu irrégulière, notamment parce que l'entraînement utilise une seule image par itération.
+
+## Diapositive 24 – Choix du seuil
+Après l'entraînement, j'ai testé plusieurs seuils de confiance.
+
+L'objectif est de trouver le seuil qui permet de réduire l'erreur de comptage.
+
+Les résultats montrent que le modèle affiné donne de meilleures performances.
+
+J'ai donc choisi un seuil de 0,75 pour l'évaluation finale.
+
+## Diapositive 25 – Résultats sur le test
+Voici les résultats les plus importants du projet.
+
+Avant l'affinage, la MAE était de 0,97.
+
+Après l'affinage, elle est passée à 0,27.
+
+La précision est également passée de 68,8 % à 94 %.
+
+Cela montre que l'affinage a considérablement amélioré la qualité du comptage sur le dataset de test.
+
+## Diapositive 26 – Évaluation sur COCO
+J'ai également évalué le modèle sur un sous-ensemble de COCO.
+
+Les résultats montrent que le modèle rencontre encore des difficultés avec les personnes et les voitures, notamment lorsque les objets sont petits ou nombreux.
+
+Pour les autres catégories, le nombre d'images est trop faible pour tirer des conclusions générales.
+
+## Diapositive 27 – Résultat à retenir
+Si je dois retenir un seul résultat de ce projet, c'est celui-ci :
+
+La MAE est passée de 0,97 à 0,27 après l'affinage du modèle.
+
+C'est l'amélioration principale que je voulais obtenir.
+
+## Diapositive 28 – Transition vers le bilan
+Après les expériences, je vais maintenant présenter les limites du projet et les possibilités d'amélioration.
+
+## Diapositive 29 – Limites
+Pendant ce travail, j'ai identifié plusieurs limites.
+
+Le modèle peut faire des erreurs lorsque les objets se chevauchent.
+
+Il rencontre également des difficultés avec les petits objets et les objets éloignés.
+
+Pour les vidéos, le suivi des objets n'est pas encore intégré.
+
+Enfin, l'utilisation du CPU limite la vitesse et la durée de l'entraînement.
+
+## Diapositive 30 – Perspectives
+Pour améliorer ce travail, j'ai identifié quatre perspectives principales.
+
+Premièrement, utiliser un GPU pour entraîner le modèle plus longtemps.
+
+Deuxièmement, intégrer un système de suivi pour les vidéos.
+
+Troisièmement, tester le modèle sur d'autres domaines, comme les voitures, les pommes et les cellules.
+
+Enfin, explorer des modèles plus récents comme Mask2Former, YOLOv8-seg et SAM.
+
+## Diapositive 31 – Conclusion
+Pour conclure, ce projet m'a permis de mettre en pratique la segmentation d'instances avec Mask R-CNN.
+
+J'ai développé une solution avec MATLAB pour détecter, segmenter et compter automatiquement les objets.
+
+Le résultat principal est l'amélioration de la MAE, qui passe de 0,97 à 0,27, avec une précision qui atteint 94 %.
+
+Il reste encore des améliorations possibles, mais les résultats sont encourageants.
+
+## Diapositive 32 – Remerciements
+Voilà, c'est la fin de ma présentation.
+
+Je remercie mon encadrant et toutes les personnes qui ont suivi ce travail.
+
+Vous pouvez également retrouver les détails techniques et le code source du projet sur mon GitHub.
+
+Merci beaucoup pour votre attention.
+
+Je suis maintenant disponible pour répondre à vos questions.
