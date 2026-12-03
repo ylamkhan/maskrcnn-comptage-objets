@@ -1,0 +1,39 @@
+<section id="seuil" class="alt">
+<div class="head">
+<p class="eyebrow">Étape 5 · Choix du seuil sur la validation (20 images)</p>
+<h2>Le seuil τ est choisi là où la MAE est minimale</h2>
+</div>
+<div class="row">
+<div class="chartbox" style="--i:0">
+<div class="chart">
+<svg aria-label="MAE de validation en fonction du seuil tau de 0,3 à 0,9 : le modèle COCO descend de 8,2 à 1,0, le modèle affiné descend de 4,1 à 0,7 et reste plat entre 0,75 et 0,85" width="1000" height="560" viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg">
+<line x1="80" y1="340" x2="980" y2="340" stroke="#E4E0D6" stroke-width="2"/>
+<line x1="80" y1="180" x2="980" y2="180" stroke="#E4E0D6" stroke-width="2"/>
+<line x1="80" y1="20" x2="980" y2="20" stroke="#E4E0D6" stroke-width="2"/>
+<line x1="80" y1="500" x2="980" y2="500" stroke="#8A93A6" stroke-width="2"/>
+<polyline fill="none" stroke="#2563A8" stroke-width="5" stroke-linejoin="round" points="80,65 155,124 230,172 305,209 380,244 455,279 530,303 605,329 680,364 755,383 830,404 905,431 980,447"/>
+<polyline fill="none" stroke="#C2410C" stroke-width="5" stroke-linejoin="round" points="80,281 155,305 230,345 305,367 380,375 455,396 530,409 605,444 680,457 755,463 830,463 905,463 980,457"/>
+<circle cx="980" cy="447" r="12" fill="#2563A8" stroke="#FDFCF9" stroke-width="4"/>
+<circle cx="755" cy="463" r="12" fill="#C2410C" stroke="#FDFCF9" stroke-width="4"/>
+</svg>
+<p class="tk tky" style="left:-8px;top:483px">0</p>
+<p class="tk tky" style="left:-8px;top:323px">3</p>
+<p class="tk tky" style="left:-8px;top:163px">6</p>
+<p class="tk tky" style="left:-8px;top:3px">9</p>
+<p class="tk tkx" style="left:40px;top:512px">0,3</p>
+<p class="tk tkx" style="left:340px;top:512px">0,5</p>
+<p class="tk tkx" style="left:640px;top:512px">0,7</p>
+<p class="tk tkx" style="left:940px;top:512px">0,9</p>
+<p class="lg" style="left:600px;top:40px;color:#2563A8">COCO pré-entraîné</p>
+<p class="lg" style="left:600px;top:80px;color:#C2410C">Affiné Penn-Fudan</p>
+</div>
+<p class="axis">Seuil de confiance τ · axe vertical : MAE (piétons par image)</p>
+</div>
+<div class="side">
+<div class="card" style="--i:1"><p class="big" style="color:#2563A8">τ = 0,90</p><p class="lab">COCO : MAE validation 1,00, au bord de la grille</p></div>
+<div class="card hl" style="--i:2"><p class="big">τ = 0,75</p><p class="lab">Affiné : MAE validation 0,70</p></div>
+<div class="card" style="--i:3"><h3>Lecture</h3><p class="txt">L’affiné est meilleur à tout seuil et reste stable de 0,75 à 0,85.</p></div>
+</div>
+</div>
+<aside>Cinquième étape : choisir le seuil tau. Je teste les seuils de 0,3 à 0,9 sur les 20 images de validation, jamais sur le test. Pour chaque seuil je calcule la MAE. En bleu, le modèle COCO : il a besoin d’un seuil très haut, 0,9, pour ne plus compter les personnes au loin ; son meilleur point est au bord de la grille. En orange, le modèle affiné : il est meilleur pour tous les seuils, son minimum est 0,70 à tau égal 0,75, et la courbe est plate entre 0,75 et 0,85, donc le choix est stable.</aside>
+</section>

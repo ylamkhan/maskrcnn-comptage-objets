@@ -1,0 +1,12 @@
+<section id="metriques">
+<div class="head">
+<p class="eyebrow">Évaluation</p>
+<h2>Deux familles de métriques : le compte et la détection</h2>
+</div>
+<div class="cols2">
+<div class="card hl"><h3>Comptage</h3><p class="txt"><b>MAE</b> = moyenne de |prédit − réel| : erreur moyenne en objets par image</p><p class="txt"><b>RMSE</b> : comme la MAE, punit plus les grosses erreurs</p><p class="txt"><b>Biais</b> &lt; 0 : oublis · &gt; 0 : objets inventés</p><p class="txt"><b>Exactitude</b> : % d’images comptées exactement</p></div>
+<div class="card"><h3>Détection / segmentation</h3><p class="txt"><b>Précision</b> = VP / (VP + FP) : les objets trouvés sont-ils vrais ?</p><p class="txt"><b>Rappel</b> = VP / (VP + FN) : les vrais objets sont-ils trouvés ?</p><p class="txt">VP si IoU masque ≥ 0,5</p><p class="txt"><b>AP@0,5</b> : aire sous la courbe précision–rappel</p></div>
+</div>
+<p class="note">Un bon compte peut cacher des erreurs qui s’annulent (1 FP + 1 FN = 0) : on rapporte donc les deux familles.</p>
+<aside>Pour le comptage j’utilise la MAE, l’erreur absolue moyenne : de combien d’objets on se trompe en moyenne par image. La RMSE punit plus les grosses erreurs. Pour la détection, la précision et le rappel, et l’AP. Il faut les deux, parce qu’un faux positif et un oubli s’annulent dans le compte sans que le modèle soit bon.</aside>
+</section>

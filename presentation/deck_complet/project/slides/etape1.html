@@ -1,0 +1,14 @@
+<section id="etape1">
+<div class="head">
+<p class="eyebrow">Étape 2 · Une image</p>
+<h2>7 personnes comptées pour 6 présentes : une erreur d’occlusion</h2>
+</div>
+<div class="row">
+<div class="shot" style="--i:0"><img src="/_blob/939d84802a43d83f966c9e8eb645e9cf" alt="Six personnes dans un couloir, chacune avec un masque coloré ; un septième masque vert couvre les bras croisés entre les deux personnes de gauche" style="width:968px;height:500px;object-fit:contain"></div>
+<div class="side">
+<div class="card hl" style="--i:1"><p class="big">7 / 6</p><p class="txt">comptées / réelles, τ = 0,5, scores ≈ 1,00</p></div>
+<div class="card" style="--i:2"><h3>Ce qui s’est passé</h3><p class="txt">Le masque vert couvre les bras qui se croisent entre deux personnes. Il recouvre peu les autres masques (IoU &lt; 0,7), donc la suppression des doublons ne l’enlève pas.</p></div>
+</div>
+</div>
+<aside>Deuxième étape : une seule image, visionteam.jpg, fournie avec MATLAB. Il y a 6 personnes. Le modèle en compte 7. Regardez le masque vert à gauche : il couvre les bras de deux personnes qui se touchent. Ce masque recouvre peu les autres, donc mon filtre de doublons ne le supprime pas. C’est un exemple réel de la limite « occlusion » : quand les objets se chevauchent, le modèle peut inventer un objet.</aside>
+</section>

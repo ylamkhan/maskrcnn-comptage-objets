@@ -1,0 +1,15 @@
+Lecture des annotations (quelques secondes)...
+25 / 150 images
+50 / 150 images
+75 / 150 images
+100 / 150 images
+125 / 150 images
+150 / 150 images
+     Classe     Images    Reel    Predit      MAE       RMSE       Biais     Exactitude_pct
+    ________    ______    ____    ______    _______    _______    _______    ______________
+
+    "person"     138      525      710       2.1667     4.2247     1.3406        42.754    
+    "car"         24       98      188       4.4167     7.8316       3.75            25    
+    "bird"         3       14       15      0.33333    0.57735    0.33333        66.667    
+    "sheep"        3        7        7            0          0          0           100    
+

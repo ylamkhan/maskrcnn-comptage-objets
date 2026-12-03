@@ -1,0 +1,16 @@
+<section id="etape4" class="alt">
+<div class="head">
+<p class="eyebrow">Étape 4 · Affinage sur Penn-Fudan</p>
+<h2>On garde ce que le réseau sait voir, on change ce qu’il doit nommer</h2>
+</div>
+<div class="cols3">
+<div class="card" style="--i:0"><h3>Données</h3><p class="txt">120 train / 20 validation / 30 test, graine rng(0)</p><p class="txt">Masque indexé → un masque binaire et une boîte par piéton</p><p class="txt">Images 512 × 512, retournement horizontal aléatoire</p></div>
+<div class="card" style="--i:1"><h3>Réseau</h3><p class="txt">Départ : Mask R-CNN entraîné sur COCO</p><p class="txt">80 classes → 1 classe « pedestrian »</p><p class="txt">ResNet-50 gelé ; RPN, boîtes et masques ré-entraînés</p></div>
+<div class="card hl" style="--i:2"><h3>Entraînement sur CPU</h3><p class="txt">SGD momentum 0,9 · lr 10⁻³, puis 5·10⁻⁴</p><p class="txt">3 époques · mini-lot de 1 · 360 itérations</p><p class="txt"><b>Durée réelle : 2 h 40</b></p></div>
+</div>
+<div class="code">
+<p class="ln">net = maskrcnn("resnet50-coco", "pedestrian", InputSize=[512 512 3]);</p>
+<p class="ln">[net, info] = trainMaskRCNN(dsTrain, net, options, FreezeSubNetwork="backbone");</p>
+</div>
+<aside>Quatrième étape : l’affinage, ou transfer learning. Je pars du réseau entraîné sur COCO, qui sait déjà reconnaître des formes. Je remplace ses 80 classes par une seule, piéton, et je ré-entraîne seulement les têtes, en gardant le backbone ResNet-50 gelé. Les données sont découpées en 120 images d’entraînement, 20 de validation et 30 de test. Sans GPU, j’ai fait 3 époques avec un mini-lot de 1 : 360 itérations, 2 heures 40 sur le processeur.</aside>
+</section>

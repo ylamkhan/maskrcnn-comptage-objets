@@ -1,0 +1,19 @@
+<section id="resultats">
+<div class="head">
+<p class="eyebrow">Étape 5 · Résultats sur le test · 30 images, 67 piétons</p>
+<h2>L’affinage divise l’erreur de comptage par 3,6</h2>
+</div>
+<table>
+<tr><th style="width:22%">Modèle</th><th style="width:9%">τ</th><th style="width:9%">MAE</th><th style="width:10%">RMSE</th><th style="width:10%">Exact. %</th><th style="width:10%">Préc. %</th><th style="width:11%">Rappel %</th><th style="width:9%">F1 %</th><th style="width:10%">AP50 %</th></tr>
+<tr><td>COCO « person »</td><td>0,90</td><td>0,97</td><td>2,02</td><td>56,7</td><td>68,8</td><td>98,5</td><td>81,0</td><td>98,6</td></tr>
+<tr style="background:#FBEFE6"><td>Affiné Penn-Fudan</td><td>0,75</td><td>0,27</td><td>0,63</td><td>80,0</td><td>94,0</td><td>94,0</td><td>94,0</td><td>98,2</td></tr>
+</table>
+<div class="row">
+<div class="paper" style="--i:0"><img src="/_blob/6b946ac7b7841d8f9d138f66e52a3b0f" alt="Nuage de points nombre réel contre nombre prédit pour le modèle affiné : la plupart des points sont sur la diagonale, quelques écarts de 1 ou 2" style="width:640px;height:384px;object-fit:contain"></div>
+<div class="side">
+<div class="card hl" style="--i:1"><h3>Précision : 68,8 % → 94,0 %</h3><p class="txt">Le modèle affiné ne compte plus les passants lointains : c’est là que se fait le gain.</p></div>
+<div class="card" style="--i:2"><h3>AP50 presque égale (≈ 98 %)</h3><p class="txt">Les deux détectent aussi bien : la différence vient de <b>ce qu’on compte</b>.</p></div>
+</div>
+</div>
+<aside>Voici les résultats sur les 30 images de test, que le modèle n’a jamais vues. Le modèle COCO, même avec son meilleur seuil 0,9, se trompe en moyenne de 0,97 piéton par image. Le modèle affiné se trompe de 0,27 : l’erreur est divisée par 3,6, et 80 % des images sont comptées exactement. Le gain vient de la précision, qui passe de 69 à 94 % : le modèle affiné ne compte plus les passants au loin. L’AP50 est presque la même, environ 98 % : les deux modèles détectent aussi bien, la différence est dans ce qu’ils comptent. Le nuage à gauche : chaque point est une image, la diagonale veut dire compte exact.</aside>
+</section>

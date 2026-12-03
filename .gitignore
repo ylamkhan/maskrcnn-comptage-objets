@@ -1,0 +1,16 @@
+# Datasets telecharges (1,6 Go) : se recuperent avec matlab/download_datasets.m
+data/
+# Modele entraine (131 Mo, au-dessus de la limite GitHub de 100 Mo)
+results/*.mat
+# Video annotee (lourde)
+results/*.avi
+# Archive generee (meme contenu que rapport_latex/)
+rapport_latex.zip
+# Fichiers temporaires
+*.asv
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot

@@ -1,0 +1,15 @@
+<section id="finetune">
+<div class="head">
+<p class="eyebrow">Affinage sur Penn-Fudan</p>
+<h2>On garde ce que le réseau sait voir, on change ce qu’il doit nommer</h2>
+</div>
+<div class="cols2">
+<div class="card"><h3>Préparation des données</h3><p class="txt">Masque indexé (0, 1, 2…) → N masques binaires + N boîtes</p><p class="txt">Redimensionnement 512×512 (« nearest » pour les masques)</p><p class="txt">Augmentation : retournement horizontal aléatoire</p></div>
+<div class="card"><h3>Entraînement</h3><p class="txt">80 classes COCO → 1 classe « pedestrian »</p><p class="txt">SGD momentum 0,9 · lr 10⁻³, divisé par 2 toutes les 5 époques</p><p class="txt">10 époques · mini-lot de 2 · backbone gelé · GPU conseillé</p></div>
+</div>
+<div class="code">
+<p class="ln">net = maskrcnn("resnet50-coco", "pedestrian", InputSize=[512 512 3]);</p>
+<p class="ln">net = trainMaskRCNN(dsTrain, net, options, FreezeSubNetwork="backbone");</p>
+</div>
+<aside>Le transfer learning : on part du réseau entraîné sur COCO, qui sait déjà reconnaître des formes. On remplace ses 80 classes par une seule, piéton, et on ré-entraîne seulement les têtes en gardant le backbone gelé. Avec seulement 120 images d’entraînement, c’est ce qui rend l’apprentissage possible.</aside>
+</section>

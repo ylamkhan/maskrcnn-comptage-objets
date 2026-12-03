@@ -1,0 +1,1075 @@
+% =====================================================================
+%  Rapport de projet : Segmentation d'instances avec Mask R-CNN
+%  pour le comptage d'objets (MATLAB R2026b)
+%  Compilation : pdfLaTeX (2 passes) -- ou Overleaf (compilateur pdfLaTeX)
+% =====================================================================
+\documentclass[11pt,a4paper]{report}
+
+% ---------- Langue et police ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ---------- Mise en page ----------
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+
+% ---------- Maths, tableaux, figures ----------
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\captionsetup{font=small,labelfont=bf}
+
+% ---------- Couleurs, schémas, courbes ----------
+\usepackage[table]{xcolor}
+\definecolor{bleunuit}{HTML}{14213D}
+\definecolor{orangeacc}{HTML}{C2410C}
+\definecolor{bleuacc}{HTML}{2563A8}
+\definecolor{fondclair}{HTML}{F7F6F2}
+\definecolor{fondligne}{HTML}{FBEFE6}
+\definecolor{vertcode}{HTML}{2E7D4F}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+
+% ---------- Code MATLAB ----------
+\usepackage{listings}
+\lstdefinestyle{matlab}{
+  language=Matlab,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{bleuacc}\bfseries,
+  commentstyle=\color{vertcode}\itshape,
+  stringstyle=\color{orangeacc},
+  backgroundcolor=\color{fondclair},
+  frame=single, rulecolor=\color{black!15},
+  numbers=left, numberstyle=\tiny\color{black!50}, numbersep=6pt,
+  breaklines=true, breakatwhitespace=true,
+  showstringspaces=false, tabsize=4,
+  columns=fullflexible, keepspaces=true,
+  morekeywords={arguments,string,categorical,table},
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1
+}
+\lstset{style=matlab}
+
+% ---------- Liens ----------
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+% ---------- En-têtes ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{black!60}Mask R-CNN : comptage d'objets}
+\fancyhead[R]{\small\color{black!60}\leftmark}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\titleformat{\chapter}[hang]{\Huge\bfseries\color{bleunuit}}{\color{orangeacc}\thechapter}{0.6em}{}
+\titlespacing*{\chapter}{0pt}{-20pt}{24pt}
+\titleformat{\section}{\Large\bfseries\color{bleunuit}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{bleunuit}}{\thesubsection}{0.6em}{}
+
+% ---------- Raccourcis ----------
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\tauv}{\ensuremath{\tau}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+% Encadré "à retenir"
+\newcommand{\aretenir}[1]{%
+  \par\smallskip\noindent
+  \fcolorbox{orangeacc}{fondligne}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\textbf{À retenir.} #1}}%
+  \par\smallskip}
+
+% =====================================================================
+\begin{document}
+
+% ---------------------------------------------------------------------
+%  PAGE DE GARDE  (remplacer les champs entre crochets)
+% ---------------------------------------------------------------------
+\begin{titlepage}
+\centering
+{\large [Nom de l'établissement]\par}
+{\normalsize [Département / Filière]\par}
+\vspace{2.5cm}
+{\color{orangeacc}\rule{\linewidth}{1.2pt}\par}
+\vspace{0.6cm}
+{\Huge\bfseries\color{bleunuit} Segmentation d'instances\\[4pt] avec Mask R-CNN :\\[4pt] comptage d'objets\par}
+\vspace{0.6cm}
+{\color{orangeacc}\rule{\linewidth}{1.2pt}\par}
+\vspace{0.8cm}
+{\Large Rapport de projet\par}
+\vspace{0.3cm}
+{\large Réalisé sous MATLAB R2026b\par}
+\vfill
+\begin{tabular}{rl}
+\textbf{Réalisé par :} & [Prénom NOM] \\[4pt]
+\textbf{Encadré par :} & [Prénom NOM de l'encadrant] \\[4pt]
+\textbf{Année universitaire :} & 2026--2027 \\
+\end{tabular}
+\vspace{1.5cm}
+
+{\large Décembre 2026\par}
+\end{titlepage}
+
+% ---------------------------------------------------------------------
+%  RÉSUMÉ
+% ---------------------------------------------------------------------
+\pagenumbering{roman}
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+
+Ce projet compte automatiquement les objets d'une image avec Mask R-CNN, un réseau de
+segmentation d'instances. Le réseau trouve chaque objet, lui donne une classe et dessine
+son masque pixel par pixel ; le nombre d'objets est le nombre d'instances détectées
+au-dessus d'un seuil de confiance \tauv. Le projet est entièrement réalisé sous MATLAB
+R2026b, sur un ordinateur sans GPU.
+
+Nous utilisons d'abord le modèle pré-entraîné sur COCO sur une image, sur un dossier
+de 170 images (Penn-Fudan) et sur une vidéo de trafic. Sur Penn-Fudan, ce modèle compte
+1\,058 personnes pour 423 piétons annotés (MAE de 3,74 personnes par image), car il
+compte aussi les passants lointains que le jeu de données n'annote pas. Nous affinons
+ensuite le réseau sur 120 images Penn-Fudan (3 époques, 2~h~40 sur CPU) et choisissons
+\tauv{} sur un ensemble de validation. Sur les 30 images de test, l'erreur de comptage
+passe de \textbf{0,97 à 0,27 piéton par image} (division par 3,6), l'exactitude de
+56,7\,\% à 80\,\% et la précision de 68,8\,\% à 94,0\,\%, alors que l'AP@0,5 reste
+d'environ 98\,\% pour les deux modèles. Une évaluation sur COCO val2017 montre enfin que
+l'erreur augmente fortement avec la densité de la scène.
+
+\medskip
+\noindent\textbf{Mots-clés :} segmentation d'instances, Mask R-CNN, comptage d'objets,
+apprentissage par transfert, MATLAB, COCO, Penn-Fudan, MAE.
+
+% ---------------------------------------------------------------------
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+% =====================================================================
+\chapter{Introduction}
+% =====================================================================
+
+\section{Contexte}
+Compter des objets est utile dans beaucoup de domaines : piétons dans une rue, voitures
+sur un parking, fruits dans un verger, cellules au microscope. Compter à la main est lent
+et sujet aux erreurs. Une simple détection par boîtes échoue souvent quand les objets se
+touchent ou se chevauchent. La segmentation d'instances sépare chaque objet, même collé à
+un autre, ce qui rend le comptage plus fiable.
+
+\section{Objectifs du projet}
+\begin{enumerate}
+  \item Comprendre la segmentation d'instances et l'architecture Mask R-CNN.
+  \item Recenser les articles et les jeux de données de référence.
+  \item Implémenter sous MATLAB un compteur d'objets pour une image, un dossier d'images et une vidéo.
+  \item Affiner Mask R-CNN sur un jeu de données spécialisé (Penn-Fudan).
+  \item Évaluer le comptage (MAE, RMSE, exactitude) et la détection (précision, rappel, AP).
+  \item Analyser les limites et proposer des améliorations.
+\end{enumerate}
+
+\section{Démarche}
+Le travail suit six étapes ; chacune correspond à un script MATLAB (tableau~\ref{tab:demarche}).
+
+\begin{table}[H]
+\centering
+\caption{Les six étapes du projet et les scripts associés.}
+\label{tab:demarche}
+\begin{tabularx}{\textwidth}{c l Y}
+\toprule
+\textbf{Étape} & \textbf{Script} & \textbf{Objectif} \\
+\midrule
+1 & \code{setup\_check.m} & Vérifier l'installation : toolboxes, modèle COCO, GPU ou CPU \\
+2 & \code{demo\_count\_image.m} & Compter les objets d'une image et voir l'effet du seuil \tauv \\
+3 & \code{count\_folder.m}, \code{count\_video.m} & Compter un dossier (170 images Penn-Fudan) et une vidéo \\
+4 & \code{train\_pennfudan.m} & Affiner le réseau : 80 classes COCO $\rightarrow$ 1 classe « pedestrian » \\
+5 & \code{evaluate\_counting.m} & Choisir \tauv{} sur la validation, évaluer sur le test \\
+6 & \code{evaluate\_coco.m} & Évaluer le modèle COCO sur COCO val2017 (4 classes) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Plan du rapport}
+Le chapitre~\ref{chap:notions} présente les notions de base et le chapitre~\ref{chap:etat}
+l'état de l'art. Le chapitre~\ref{chap:archi} détaille l'architecture de Mask R-CNN et le
+chapitre~\ref{chap:donnees} les jeux de données. Le chapitre~\ref{chap:methode} décrit la
+méthode de comptage et les métriques, le chapitre~\ref{chap:impl} l'implémentation MATLAB.
+Le chapitre~\ref{chap:resultats} présente les expériences et leurs résultats, et le
+chapitre~\ref{chap:discussion} discute les limites avant de conclure.
+
+% =====================================================================
+\chapter{Notions de base}\label{chap:notions}
+% =====================================================================
+
+\section{Les quatre tâches de la vision par ordinateur}
+Il existe quatre tâches, de la plus simple à la plus riche (tableau~\ref{tab:taches}).
+Seules la détection et la segmentation d'instances permettent de compter, et la
+segmentation d'instances est la plus précise quand les objets se touchent.
+
+\begin{table}[H]
+\centering
+\caption{Les tâches de vision et leur capacité à compter.}
+\label{tab:taches}
+\small
+\begin{tabularx}{\textwidth}{l Y Y Y}
+\toprule
+\textbf{Tâche} & \textbf{Question posée} & \textbf{Sortie} & \textbf{Permet de compter ?} \\
+\midrule
+Classification & Que contient l'image ? & Une étiquette pour toute l'image & Non \\
+Détection d'objets & Où sont les objets ? & Une boîte, une classe et un score par objet & Oui, mais erreurs si chevauchement \\
+Segmentation sémantique & Quelle classe pour chaque pixel ? & Une carte de classes & Non : les objets collés fusionnent \\
+\rowcolor{fondligne}
+Segmentation d'instances & Quel objet pour chaque pixel ? & Un masque, une classe et un score par objet & Oui, objet par objet \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Vocabulaire}
+\begin{description}[style=nextline,leftmargin=1.2cm]
+  \item[Instance] Un objet individuel (la personne n\textsuperscript{o}\,1, la personne n\textsuperscript{o}\,2\ldots).
+  \item[Masque] Image binaire de la taille de l'image, vraie sur les pixels de l'objet.
+  \item[Boîte englobante] Rectangle $[x, y, \text{largeur}, \text{hauteur}]$ autour de l'objet.
+  \item[Score de confiance] Probabilité (de 0 à 1) que la détection soit correcte.
+  \item[Seuil de confiance \tauv] On garde seulement les détections dont le score dépasse \tauv.
+  \item[IoU] \emph{Intersection over Union} : recouvrement entre deux masques ou deux boîtes, de 0 (aucun) à 1 (identiques).
+  \item[NMS] \emph{Non-Maximum Suppression} : supprime les détections en double sur un même objet.
+  \item[Backbone] Réseau de convolution (ici ResNet-50) qui extrait les caractéristiques de l'image.
+  \item[Affinage] (\emph{fine-tuning}, apprentissage par transfert) : réutiliser un réseau déjà entraîné et l'adapter à de nouvelles classes avec peu d'images.
+\end{description}
+
+\section{Principe du comptage par instances}
+Pour une image et une classe $c$, le nombre estimé est le nombre de détections de classe
+$c$ dont le score dépasse le seuil, après suppression des doublons :
+\begin{equation}
+  \hat{N}_c = \sum_{i=1}^{K} \mathbb{1}\left[\, \ell_i = c \;\wedge\; s_i \geq \tau \,\right]
+  \label{eq:comptage}
+\end{equation}
+où $K$ est le nombre de détections, $\ell_i$ la classe prédite, $s_i$ le score et $\tau$ le seuil.
+
+% =====================================================================
+\chapter{État de l'art}\label{chap:etat}
+% =====================================================================
+
+Mask R-CNN~\cite{he2017mask} est l'aboutissement de la famille R-CNN et reste la
+référence classique de la segmentation d'instances. Des méthodes plus récentes sont plus
+rapides (YOLACT~\cite{bolya2019yolact}, YOLOv8-seg) ou plus précises
+(Mask2Former~\cite{cheng2022mask2former}), mais Mask R-CNN est la seule disponible en
+modèle pré-entraîné officiel dans MATLAB.
+
+\section{La famille R-CNN}
+
+\begin{table}[H]
+\centering
+\caption{Évolution de la famille R-CNN jusqu'à Mask R-CNN.}
+\label{tab:rcnn}
+\small
+\begin{tabularx}{\textwidth}{c l Y Y}
+\toprule
+\textbf{Année} & \textbf{Méthode} & \textbf{Idée clé} & \textbf{Limite corrigée ensuite} \\
+\midrule
+2014 & R-CNN~\cite{girshick2014rcnn} & $\sim$2\,000 régions proposées par \emph{Selective Search}, un CNN par région & Très lent \\
+2015 & Fast R-CNN~\cite{girshick2015fast} & Un seul CNN sur toute l'image + RoI Pooling & Propositions de régions lentes \\
+2015 & Faster R-CNN~\cite{ren2015faster} & Réseau de propositions (RPN) appris, avec des \emph{anchors} & Seulement des boîtes \\
+2017 & FPN~\cite{lin2017fpn} & Pyramide de caractéristiques multi-échelles & Améliore les petits objets \\
+\rowcolor{fondligne}
+2017 & \textbf{Mask R-CNN}~\cite{he2017mask} & Faster R-CNN + branche masque + RoIAlign & Masques peu fins sur les bords \\
+2020 & PointRend~\cite{kirillov2020pointrend} & Raffinement des contours du masque & Plus lent \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Alternatives à Mask R-CNN}
+
+\begin{table}[H]
+\centering
+\caption{Familles de méthodes de segmentation d'instances.}
+\label{tab:alternatives}
+\small
+\begin{tabularx}{\textwidth}{l Y Y Y}
+\toprule
+\textbf{Famille} & \textbf{Méthodes} & \textbf{Avantage} & \textbf{Inconvénient} \\
+\midrule
+Une étape & YOLACT~\cite{bolya2019yolact}, SOLOv2~\cite{wang2020solov2}, YOLOv8-seg & Temps réel & Masques moins précis sur les petits objets \\
+Transformers & DETR, Mask2Former~\cite{cheng2022mask2former} & Pas d'anchors ni de NMS, très précis & Lourd à entraîner, peu disponible en MATLAB \\
+Fondation & SAM~\cite{kirillov2023sam}, SAM~2 & Segmente tout sans ré-entraînement & Pas de classe : il faut un détecteur en plus \\
+Biologie & U-Net, StarDist, Cellpose & Excellent pour cellules et noyaux & Spécifique à la biologie \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Les grandes approches du comptage d'objets}
+\begin{enumerate}
+  \item \textbf{Comptage par détection ou segmentation} (notre approche) : on détecte chaque
+        objet puis on compte. On sait \emph{où} est chaque objet ; la limite est celle des
+        foules très denses et des objets minuscules.
+  \item \textbf{Régression de densité} : le réseau prédit une carte de densité dont la somme
+        est le nombre~\cite{lempitsky2010count,li2018csrnet}. Idéal pour les foules de
+        centaines de personnes.
+  \item \textbf{Régression directe} : un CNN prédit directement un nombre. Simple, mais
+        sans localisation.
+  \item \textbf{Comptage agnostique de la classe} : FamNet~\cite{ranjan2021count} ; on
+        montre quelques exemples et le modèle compte les objets similaires.
+\end{enumerate}
+
+\aretenir{la segmentation d'instances convient à ce projet : nombre d'objets modéré
+(1 à $\sim$100 par image), besoin de localiser et de visualiser chaque objet, et outil
+disponible dans MATLAB.}
+
+% =====================================================================
+\chapter{Architecture de Mask R-CNN}\label{chap:archi}
+% =====================================================================
+
+Mask R-CNN est un Faster R-CNN auquel on ajoute une troisième sortie : un masque par
+objet. Le réseau travaille en deux étapes : d'abord proposer des régions qui contiennent
+peut-être un objet, ensuite classer chaque région, ajuster sa boîte et dessiner son masque
+(figure~\ref{fig:archi}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.55cm,
+  bloc/.style={draw=bleunuit!60, fill=fondclair, rounded corners=3pt, minimum height=1.25cm,
+               text width=2.05cm, align=center, font=\small},
+  tete/.style={bloc, text width=2.3cm},
+  comp/.style={bloc, draw=orangeacc, very thick, fill=fondligne},
+  fl/.style={-{Stealth[length=2.5mm]}, thick, bleunuit!70}]
+  \node[bloc] (img) {Image\\ $H\times W\times 3$};
+  \node[bloc, right=of img] (bb) {ResNet-50\\ + FPN};
+  \node[bloc, right=of bb] (rpn) {RPN\\ \footnotesize régions candidates};
+  \node[bloc, right=of rpn] (roi) {RoIAlign\\ \footnotesize carte fixe};
+  \node[tete, right=0.7cm of roi, yshift=0.9cm] (cls) {Tête classe\\ + boîte};
+  \node[tete, right=0.7cm of roi, yshift=-0.9cm] (msk) {Tête masque\\ \footnotesize $28\times28$};
+  \node[comp, below=1.4cm of rpn, text width=5.2cm] (cpt) {\textbf{Comptage (ce projet)}\\ \footnotesize $N = $ nb. de masques avec score $\geq \tau$};
+  \draw[fl] (img) -- (bb);
+  \draw[fl] (bb) -- (rpn);
+  \draw[fl] (rpn) -- (roi);
+  \draw[fl] (bb.north) to[bend left=28] (roi.north);
+  \draw[fl] (roi.east) -- (cls.west);
+  \draw[fl] (roi.east) -- (msk.west);
+  \draw[fl] (msk.south) |- (cpt.east);
+\end{tikzpicture}
+\caption{Architecture de Mask R-CNN et ajout du comptage. Le backbone alimente à la fois le RPN et RoIAlign.}
+\label{fig:archi}
+\end{figure}
+
+\section{Les blocs un par un}
+\begin{enumerate}
+  \item \textbf{Backbone ResNet-50}~\cite{he2016resnet} : réseau de convolution à 50 couches
+        qui transforme l'image en cartes de caractéristiques (contours, textures, puis
+        parties d'objets).
+  \item \textbf{FPN}~\cite{lin2017fpn} : combine les cartes de plusieurs résolutions. Les
+        grandes cartes servent aux petits objets, les petites cartes aux grands objets.
+  \item \textbf{RPN}~\cite{ren2015faster} : place des \emph{anchors} (boîtes de référence de
+        tailles et formes variées) partout sur l'image et prédit pour chacune « objet ou
+        fond » ainsi qu'un petit décalage. On garde les meilleures propositions après NMS.
+  \item \textbf{RoIAlign} : découpe, pour chaque région proposée, une petite carte de taille
+        fixe. Contrairement au RoI Pooling, il n'arrondit pas les coordonnées
+        (interpolation bilinéaire) : les masques restent alignés au pixel près.
+  \item \textbf{Tête classe + boîte} : couches entièrement connectées qui donnent la classe
+        (avec un score) et corrigent la boîte.
+  \item \textbf{Tête masque} : petit réseau entièrement convolutif qui prédit un masque
+        $28\times28$ par classe ; on garde celui de la classe prédite, puis on le
+        redimensionne à la taille de la boîte.
+\end{enumerate}
+
+\section{Fonction de perte}
+L'entraînement minimise la somme de trois pertes (plus celles du RPN) :
+\begin{equation}
+  L = L_{\text{cls}} + L_{\text{box}} + L_{\text{mask}}
+\end{equation}
+\begin{itemize}
+  \item $L_{\text{cls}}$ : entropie croisée sur la classe ;
+  \item $L_{\text{box}}$ : erreur \emph{smooth L1} sur les coordonnées de la boîte ;
+  \item $L_{\text{mask}}$ : entropie croisée binaire moyenne, pixel par pixel, calculée
+        seulement sur le masque de la vraie classe. Les classes ne sont donc pas en
+        compétition pour le masque : la classification décide de la classe, la tête masque
+        décide seulement de la forme.
+\end{itemize}
+
+\section{Pourquoi c'est adapté au comptage}
+Chaque objet produit sa propre sortie (boîte, masque, score). Deux personnes collées
+donnent deux masques distincts, donc deux unités dans le compte. Le score permet de régler
+le compromis entre oublis et fausses alarmes avec un seul paramètre~\tauv.
+
+% =====================================================================
+\chapter{Jeux de données}\label{chap:donnees}
+% =====================================================================
+
+Nous utilisons \textbf{COCO}~\cite{lin2014coco} (modèle pré-entraîné et évaluation) et
+\textbf{Penn-Fudan}~\cite{wang2007pennfudan} (affinage, petit et facile à manipuler). Les
+autres jeux sont des extensions possibles selon le domaine (tableau~\ref{tab:datasets}).
+
+\begin{table}[H]
+\centering
+\caption{Jeux de données de référence (tailles approximatives).}
+\label{tab:datasets}
+\small
+\begin{tabularx}{\textwidth}{l l Y l Y}
+\toprule
+\textbf{Jeu} & \textbf{Domaine} & \textbf{Taille} & \textbf{Annotations} & \textbf{Usage} \\
+\midrule
+\rowcolor{fondligne}
+MS COCO 2017 & 80 classes & 118\,k train, 5\,k val & Masques (JSON) & Pré-entraînement, évaluation \\
+\rowcolor{fondligne}
+Penn-Fudan & Piétons & 170 images, 423 piétons & Masque PNG indexé & Affinage et test \\
+CARPK~\cite{hsieh2017carpk} & Voitures (drone) & $\sim$1\,450 images & Boîtes & Extension \\
+MinneApple~\cite{hani2020minneapple} & Pommes & $\sim$1\,000 images & Masques & Extension \\
+DSB 2018~\cite{caicedo2019dsb} & Noyaux cellulaires & $\sim$670 images & Masques & Extension \\
+Cityscapes~\cite{cordts2016cityscapes} & Scènes urbaines & 5\,000 images & Masques & Extension \\
+LVIS~\cite{gupta2019lvis} & 1\,200+ classes & $\sim$160\,k images & Masques & Classes rares \\
+ShanghaiTech & Foules denses & 1\,198 images & Points (têtes) & Limite du modèle \\
+FSC-147~\cite{ranjan2021count} & 147 classes & 6\,135 images & Points + exemples & Comptage agnostique \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Format Penn-Fudan.} Le dossier \code{PNGImages} contient les photos et
+\code{PedMasks} les masques. Dans un masque, le pixel vaut 0 pour le fond, 1 pour la
+première personne, 2 pour la deuxième, etc. Le nombre réel de piétons d'une image est
+donc la valeur maximale de son masque. La version actuelle du jeu contient
+\textbf{423 piétons} (l'article de 2007 en comptait 345 ; des personnes petites ou
+occultées ont été annotées depuis).
+
+\paragraph{Format COCO.} Le fichier \code{instances\_val2017.json} liste les annotations
+(\code{image\_id}, \code{category\_id}, \code{bbox}, \code{segmentation}). Le nombre réel
+d'objets d'une classe dans une image est le nombre d'annotations avec cet
+\code{image\_id} et ce \code{category\_id}, en ignorant celles marquées \code{iscrowd = 1}.
+
+\paragraph{Découpage de Penn-Fudan.} 120 images pour l'entraînement, 20 pour la
+validation, 30 pour le test, tirées au hasard avec une graine fixe (\code{rng(0)}) pour que
+les résultats soient reproductibles.
+
+% =====================================================================
+\chapter{Méthode de comptage et métriques}\label{chap:methode}
+% =====================================================================
+
+\section{Le pipeline de comptage}
+Le compteur suit cinq étapes (figure~\ref{fig:pipeline}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.45cm,
+  e/.style={draw=bleunuit!60, fill=fondclair, rounded corners=3pt, minimum height=1.5cm,
+            text width=2.35cm, align=center, font=\small},
+  fl/.style={-{Stealth[length=2.5mm]}, thick, bleunuit!70}]
+  \node[e] (a) {\textbf{1. Image}\\ \footnotesize gris $\rightarrow$ 3 canaux};
+  \node[e, right=of a] (b) {\textbf{2. Mask R-CNN}\\ \footnotesize masques, classes, scores};
+  \node[e, right=of b] (c) {\textbf{3. Filtrer}\\ \footnotesize score $\geq\tau$, classe, aire $\geq$ 50 px};
+  \node[e, right=of c] (d) {\textbf{4. Doublons}\\ \footnotesize IoU masques $> 0{,}7$};
+  \node[e, right=of d, draw=orangeacc, very thick, fill=fondligne] (f) {\textbf{5. Compter}\\ \footnotesize total + tableau par classe};
+  \draw[fl] (a) -- (b); \draw[fl] (b) -- (c); \draw[fl] (c) -- (d); \draw[fl] (d) -- (f);
+\end{tikzpicture}
+\caption{Les cinq étapes du compteur implémenté dans \code{countObjects.m}.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Métriques de comptage}
+Pour $M$ images, $N_i$ est le nombre réel et $\hat{N}_i$ le nombre prédit dans l'image $i$ :
+\begin{equation}
+  \mathrm{MAE} = \frac{1}{M}\sum_{i=1}^{M} \left| \hat{N}_i - N_i \right|
+  \qquad
+  \mathrm{RMSE} = \sqrt{\frac{1}{M}\sum_{i=1}^{M} \left( \hat{N}_i - N_i \right)^2}
+  \qquad
+  \mathrm{Biais} = \frac{1}{M}\sum_{i=1}^{M} \left( \hat{N}_i - N_i \right)
+\end{equation}
+\begin{itemize}
+  \item \textbf{MAE} (erreur absolue moyenne) : de combien d'objets on se trompe en moyenne par image ;
+  \item \textbf{RMSE} : comme la MAE, mais punit plus fort les grosses erreurs ;
+  \item \textbf{Biais} : négatif, le modèle oublie des objets ; positif, il en ajoute ;
+  \item \textbf{Exactitude} : pourcentage d'images où $\hat{N}_i = N_i$.
+\end{itemize}
+
+\section{Métriques de détection et de segmentation}
+Une prédiction est un vrai positif (VP) si son IoU avec un objet réel non encore associé
+est $\geq 0{,}5$ ; les prédictions sont traitées par score décroissant.
+\begin{equation}
+  \text{Précision} = \frac{VP}{VP + FP}
+  \qquad
+  \text{Rappel} = \frac{VP}{VP + FN}
+  \qquad
+  F_1 = \frac{2\,\text{Précision}\cdot\text{Rappel}}{\text{Précision} + \text{Rappel}}
+\end{equation}
+L'\textbf{AP@0,5} est l'aire sous la courbe précision--rappel interpolée.
+
+\aretenir{un faux positif ajoute 1 au compte et un oubli retire 1. Un bon comptage peut
+donc cacher des erreurs qui s'annulent : c'est pourquoi on rapporte aussi la précision
+et le rappel.}
+
+\section{Choix du seuil \texorpdfstring{$\tau$}{tau}}
+Un seuil bas augmente le rappel mais ajoute des faux positifs ; un seuil haut fait
+l'inverse. Nous testons \tauv{} de 0,30 à 0,90 par pas de 0,05 sur l'ensemble de
+\textbf{validation} et gardons celui qui minimise la MAE ; ce seuil est ensuite fixé pour
+le \textbf{test}.
+
+% =====================================================================
+\chapter{Implémentation MATLAB}\label{chap:impl}
+% =====================================================================
+
+\section{Environnement}
+\begin{table}[H]
+\centering
+\caption{Environnement d'exécution.}
+\label{tab:env}
+\begin{tabularx}{\textwidth}{l Y}
+\toprule
+Logiciel & MATLAB R2026b (Update 1), licence académique \\
+Toolboxes & Deep Learning, Computer Vision, Image Processing \\
+Modèle & Add-on « Computer Vision Toolbox Model for Mask R-CNN Instance Segmentation » (\code{resnet50-coco}) \\
+Matériel & Processeur 12 cœurs, 31 Go de RAM, \textbf{aucun GPU} \\
+Vitesse mesurée & $\approx$ 7 s par image pour une prédiction sur CPU \\
+Exécution & En ligne de commande : \code{matlab -batch "nom\_du\_script"} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+L'absence de GPU a deux conséquences : l'entraînement est réduit à 3 époques
+(section~\ref{sec:affinage}) et l'évaluation COCO porte sur 150 images.
+
+\section{Organisation du code}
+L'implémentation compte 8 scripts et 7 fonctions, basés sur trois fonctions de la
+Computer Vision Toolbox : \code{maskrcnn} (créer le réseau), \code{segmentObjects}
+(prédire) et \code{trainMaskRCNN} (entraîner).
+
+\begin{table}[H]
+\centering
+\caption{Fichiers du projet.}
+\label{tab:code}
+\small
+\begin{tabularx}{\textwidth}{l Y}
+\toprule
+\textbf{Fichier} & \textbf{Rôle} \\
+\midrule
+\rowcolor{fondligne}
+\code{countObjects.m} & \textbf{Le compteur} : inférence, filtres, NMS sur masques, comptage \\
+\code{showCounts.m} & Dessine les masques, les numéros et le total sur l'image \\
+\code{setup\_check.m} & Vérifie version, toolboxes, modèle et GPU \\
+\code{demo\_count\_image.m} & Comptage sur une image et effet du seuil \tauv \\
+\code{download\_datasets.m} & Télécharge Penn-Fudan et COCO val2017 \\
+\code{count\_folder.m} & Comptage d'un dossier : fichier CSV et images annotées \\
+\code{count\_video.m} & Comptage image par image dans une vidéo : AVI annotée et courbe \\
+\code{pennFudanRead.m}, \code{prepare\_pennfudan.m} & Lecture et découpage de Penn-Fudan \\
+\code{train\_pennfudan.m} & Affinage de Mask R-CNN sur Penn-Fudan \\
+\code{matchMasks.m}, \code{countingMetrics.m}, \code{averagePrecision.m} & Métriques \\
+\code{evaluate\_counting.m} & Compare le modèle COCO et le modèle affiné sur le test \\
+\code{evaluate\_coco.m} & MAE et RMSE du modèle COCO par classe sur val2017 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Le cœur du compteur}
+Avec MATLAB, quelques lignes suffisent pour compter les objets d'une classe :
+
+\begin{lstlisting}[numbers=none]
+net = maskrcnn("resnet50-coco");          % reseau pre-entraine sur COCO
+I   = imread("image.jpg");
+[masks, labels, scores, boxes] = segmentObjects(net, I, Threshold=0.5);
+% masks : H x W x N (un masque par objet)   labels : N x 1 categorical
+nbPersonnes = nnz(labels == "person");     % comptage d'une classe
+\end{lstlisting}
+
+La fonction \code{countObjects.m} (annexe~\ref{ann:count}) ajoute trois améliorations :
+le filtrage par classe, la suppression des petits masques ($< 50$ pixels, souvent du
+bruit) et la suppression des doublons quand deux masques de même classe ont une
+IoU $> 0{,}7$. Elle renvoie le total et un tableau \code{Classe | Nombre} :
+
+\begin{lstlisting}[numbers=none]
+R = countObjects(net, I, Threshold=0.5, Classes="person");
+R.total      % nombre d'objets
+R.counts     % tableau par classe
+imshow(showCounts(I, R))   % image annotee
+\end{lstlisting}
+
+\section{Affinage sur Penn-Fudan}\label{sec:affinage}
+\begin{enumerate}
+  \item \textbf{Lecture} (\code{pennFudanRead.m}) : le masque indexé est transformé en
+        $N$ masques binaires ; on calcule les boîtes et on crée les étiquettes
+        « pedestrian ». Sortie au format \code{\{image, boîtes, étiquettes, masques\}}
+        attendu par \code{trainMaskRCNN}.
+  \item \textbf{Redimensionnement} en $512\times512$ (interpolation « nearest » pour les
+        masques, afin de ne pas mélanger les identifiants).
+  \item \textbf{Augmentation} : retournement horizontal aléatoire de l'image, des masques
+        et des boîtes.
+  \item \textbf{Réseau} : \code{maskrcnn("resnet50-coco", "pedestrian", InputSize=[512 512 3])}
+        remplace les 80 classes COCO par une seule.
+  \item \textbf{Entraînement} : backbone gelé (\code{FreezeSubNetwork="backbone"}), SGD avec
+        momentum 0,9.
+\end{enumerate}
+
+Le script choisit ses réglages selon le matériel (tableau~\ref{tab:train}). Faute de GPU,
+nous avons utilisé la configuration CPU.
+
+\begin{table}[H]
+\centering
+\caption{Réglages d'entraînement selon le matériel.}
+\label{tab:train}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Paramètre} & \textbf{GPU (prévu)} & \textbf{CPU (utilisé)} \\
+\midrule
+Époques & 10 & 3 \\
+Mini-lot & 2 & 1 \\
+Taux d'apprentissage & $10^{-3}$, $\div 2$ toutes les 5 époques & $10^{-3}$, $\div 2$ toutes les 2 époques \\
+Itérations & 600 & 360 \\
+Durée & --- & \textbf{2 h 40} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Évaluation}
+\begin{itemize}
+  \item Le seuil \tauv{} est choisi sur la validation (minimum de MAE), puis fixé pour le test.
+  \item \code{matchMasks.m} associe prédictions et objets réels (IoU $\geq 0{,}5$, par score
+        décroissant) et compte VP, FP et FN.
+  \item \code{averagePrecision.m} calcule l'AP@0,5 à partir de toutes les prédictions
+        (seuil bas de 0,05).
+  \item Les résultats sont enregistrés dans \code{results/evaluation\_pennfudan.csv} et
+        \code{results/evaluation\_coco.csv}.
+\end{itemize}
+
+% =====================================================================
+\chapter{Expériences et résultats}\label{chap:resultats}
+% =====================================================================
+
+Toutes les expériences ont été exécutées sur CPU avec \code{matlab -batch}. Les valeurs
+viennent des fichiers produits par les scripts dans \code{results/}.
+
+\section{Expérience 1 : une image}
+Sur l'image \code{visionteam.jpg} fournie avec MATLAB ($\tau = 0{,}5$), le modèle compte
+\textbf{7 personnes pour 6 présentes} (figure~\ref{fig:demo}). Le masque en trop (en vert)
+couvre les bras croisés de deux personnes voisines. Il recouvre peu les autres masques
+(IoU $< 0{,}7$), donc la suppression des doublons ne l'élimine pas. C'est un cas réel
+d'erreur due à l'\textbf{occlusion}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{demo_count.png}
+\caption{Comptage sur \code{visionteam.jpg} : 7 masques pour 6 personnes. Le masque vert couvre les bras des deux personnes de gauche.}
+\label{fig:demo}
+\end{figure}
+
+\section{Expérience 2 : un dossier (Penn-Fudan, modèle COCO)}
+Le script \code{count\_folder.m} traite les 170 images de Penn-Fudan avec le modèle COCO
+(classe « person », $\tau = 0{,}5$). Le tableau~\ref{tab:folder} compare le résultat à la
+vérité terrain.
+
+\begin{table}[H]
+\centering
+\caption{Modèle COCO sur les 170 images de Penn-Fudan ($\tau = 0{,}5$).}
+\label{tab:folder}
+\begin{tabular}{cccccc}
+\toprule
+\textbf{Réel} & \textbf{Compté} & \textbf{MAE} & \textbf{RMSE} & \textbf{Biais} & \textbf{Exactitude} \\
+\midrule
+423 & 1\,058 & 3,74 & 5,71 & +3,74 & 17,6\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le biais est égal à la MAE : le modèle n'oublie presque personne, il \emph{ajoute}. Sur
+l'image \code{FudanPed00009} (figure~\ref{fig:fudan}), il compte 23 personnes pour 2
+annotées : la plupart sont de vraies personnes lointaines que Penn-Fudan n'annote pas,
+plus quelques fausses détections dans les vélos. Le modèle et le jeu de données n'ont pas
+la même définition du « piéton » : c'est ce qui motive l'affinage.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.42\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{FudanPed00009_count.png}
+  \caption{\code{FudanPed00009} : 23 comptés, 2 annotés.}
+  \label{fig:fudan}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.55\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{count_folder_hist.png}
+  \caption{Distribution du nombre compté par image.}
+  \label{fig:hist}
+\end{subfigure}
+\caption{Modèle COCO sur le dossier Penn-Fudan.}
+\end{figure}
+
+\section{Expérience 3 : une vidéo}
+Le script \code{count\_video.m} compte les voitures de \code{visiontraffic.avi}
+(classe « car », $\tau = 0{,}6$, une image sur 5). Le nombre compté saute souvent entre 0
+et 1, avec des pics à 2, 3 et 4 en moins d'une seconde (figure~\ref{fig:video}). Les
+voitures lointaines ont un score proche du seuil, et chaque image est comptée seule, sans
+suivi : il faudrait un suivi multi-objets pour compter les véhicules qui passent.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{video_count_curve.png}
+\caption{Nombre de voitures comptées au cours de la vidéo (18 s).}
+\label{fig:video}
+\end{figure}
+
+\section{Expérience 4 : affinage sur Penn-Fudan}
+L'entraînement (configuration CPU, tableau~\ref{tab:train}) a duré 2~h~40 pour 360
+itérations. La perte totale passe de 2,83 (itération 20) à 0,78 (itération 360)
+(figure~\ref{fig:loss}). La courbe est bruitée, avec des pics dus surtout à la perte du
+RPN, car chaque itération ne voit qu'une image. La perte du masque baisse lentement, de
+0,58 à 0,49. Un test rapide sur une image de test donne 5 piétons prédits pour 3 réels
+avec $\tau = 0{,}5$ : ce seuil est trop bas, d'où l'étape suivante.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=6.5cm,
+  xlabel={Itération (mini-lot d'une image)}, ylabel={Perte},
+  xmin=0, xmax=370, ymin=0, ymax=3.1,
+  grid=major, grid style={black!10},
+  legend style={at={(0.98,0.97)}, anchor=north east, font=\small},
+  tick label style={font=\small},
+  /pgf/number format/use comma]
+  \addplot[orangeacc, very thick, mark=*, mark size=1.5pt] coordinates {
+    (20,2.8342) (40,2.9074) (60,0.95576) (80,1.6277) (100,1.1421) (120,0.67567)
+    (140,1.278) (160,0.68061) (180,0.80319) (200,1.6365) (220,0.88071) (240,0.75185)
+    (260,0.61659) (280,0.6211) (300,0.70956) (320,1.543) (340,1.3476) (360,0.77737)};
+  \addlegendentry{Perte totale}
+  \addplot[bleuacc, very thick, mark=square*, mark size=1.3pt] coordinates {
+    (20,0.57868) (40,0.54715) (60,0.56063) (80,0.57087) (100,0.56323) (120,0.51873)
+    (140,0.57319) (160,0.52918) (180,0.56163) (200,0.54036) (220,0.54334) (240,0.50592)
+    (260,0.54994) (280,0.52381) (300,0.54181) (320,0.52612) (340,0.53279) (360,0.48779)};
+  \addlegendentry{Perte du masque}
+  \draw[dashed, black!40] (axis cs:120,0) -- (axis cs:120,3.1);
+  \draw[dashed, black!40] (axis cs:240,0) -- (axis cs:240,3.1);
+  \node[font=\small, black!60] at (axis cs:60,2.3) {Époque 1};
+  \node[font=\small, black!60] at (axis cs:180,2.3) {Époque 2};
+  \node[font=\small, black!60] at (axis cs:300,2.3) {Époque 3};
+\end{axis}
+\end{tikzpicture}
+\caption{Courbe d'apprentissage (valeurs du journal d'entraînement, une mesure toutes les 20 itérations).}
+\label{fig:loss}
+\end{figure}
+
+\section{Expérience 5 : choix du seuil et évaluation sur le test}
+Sur les 20 images de validation (figure~\ref{fig:seuil}), le modèle COCO atteint sa
+meilleure MAE (1,00) à $\tau = 0{,}90$, au bord de la grille testée : il lui faut un seuil
+très haut pour ignorer les personnes lointaines. Le modèle affiné atteint 0,70 à
+$\tau = 0{,}75$ ; sa courbe est plate entre 0,75 et 0,85, donc le choix est stable.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{choix_seuil.png}
+\caption{MAE de validation en fonction du seuil \tauv{} pour les deux modèles.}
+\label{fig:seuil}
+\end{figure}
+
+Le tableau~\ref{tab:test} donne les résultats sur les 30 images de test (67 piétons),
+que les modèles n'ont jamais vues.
+
+\begin{table}[H]
+\centering
+\caption{Résultats sur le test Penn-Fudan (30 images, 67 piétons). \tauv{} est choisi sur la validation.}
+\label{tab:test}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Modèle} & \textbf{\tauv} & \textbf{MAE} & \textbf{RMSE} & \textbf{Biais} & \textbf{Exact. (\%)} & \textbf{Préc. (\%)} & \textbf{Rappel (\%)} & \textbf{F1 (\%)} & \textbf{AP@0,5 (\%)} \\
+\midrule
+COCO pré-entraîné (« person ») & 0,90 & 0,97 & 2,02 & +0,97 & 56,7 & 68,8 & \textbf{98,5} & 81,0 & \textbf{98,6} \\
+\rowcolor{fondligne}
+Affiné Penn-Fudan (« pedestrian ») & 0,75 & \textbf{0,27} & \textbf{0,63} & \textbf{0,00} & \textbf{80,0} & \textbf{94,0} & 94,0 & \textbf{94,0} & 98,2 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{scatter_modele1.png}
+  \caption{Modèle COCO pré-entraîné.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{scatter_modele2.png}
+  \caption{Modèle affiné (MAE = 0,27).}
+\end{subfigure}
+\caption{Nombre réel contre nombre prédit sur le test : un point par image, la diagonale correspond à un comptage exact.}
+\label{fig:scatter}
+\end{figure}
+
+\paragraph{Interprétation.} L'affinage divise la MAE par 3,6 (0,97 $\rightarrow$ 0,27) et
+fait passer l'exactitude de 56,7\,\% à 80\,\%. Le gain vient de la \textbf{précision}
+(68,8\,\% $\rightarrow$ 94,0\,\%) : le modèle affiné a appris la convention d'annotation de
+Penn-Fudan et ne compte plus les passants lointains. L'AP@0,5 est presque la même pour les
+deux modèles ($\approx 98$\,\%) : la qualité des masques est comparable, la différence porte
+sur \emph{ce qui est compté}. Enfin, le biais nul du modèle affiné cache 4 faux positifs et
+4 oublis qui s'annulent ; c'est pourquoi on rapporte aussi précision et rappel.
+
+\aretenir{après affinage sur 120 images et choix de \tauv{} sur la validation, l'erreur
+de comptage passe de 0,97 à 0,27 piéton par image sur le test.}
+
+\section{Expérience 6 : modèle COCO sur COCO val2017}
+Le script \code{evaluate\_coco.m} évalue le modèle COCO ($\tau = 0{,}5$) sur 150 images
+tirées au hasard (\code{rng(0)}) parmi celles qui contiennent au moins une des quatre
+classes étudiées. Chaque ligne du tableau~\ref{tab:coco} ne compte que les images où la
+classe est présente ; les annotations \code{iscrowd} sont exclues.
+
+\begin{table}[H]
+\centering
+\caption{Modèle COCO sur COCO val2017 (150 images, $\tau = 0{,}5$).}
+\label{tab:coco}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Classe} & \textbf{Images} & \textbf{Réel} & \textbf{Prédit} & \textbf{MAE} & \textbf{RMSE} & \textbf{Biais} & \textbf{Exact. (\%)} \\
+\midrule
+person & 138 & 525 & 710 & 2,17 & 4,22 & +1,34 & 42,8 \\
+car    & 24  & 98  & 188 & 4,42 & 7,83 & +3,75 & 25,0 \\
+bird   & 3   & 14  & 15  & 0,33 & 0,58 & +0,33 & 66,7 \\
+sheep  & 3   & 7   & 7   & 0,00 & 0,00 & 0,00  & 100  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le modèle surcompte surtout les voitures (+3,75 par image) et les personnes (+1,34),
+souvent petites ou en groupe. Pour \emph{bird} et \emph{sheep}, 3 images seulement : trop
+peu pour conclure. La figure~\ref{fig:densite} montre que l'erreur reste faible sous 5
+personnes mais varie de $-13$ à $+23$ au-delà de 10 personnes : \textbf{plus la scène est
+dense, plus le comptage est difficile}, dans les deux sens (oublis et ajouts).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{coco_erreur_densite.png}
+\caption{Erreur de comptage (prédit $-$ réel) en fonction du nombre réel de personnes, COCO val2017.}
+\label{fig:densite}
+\end{figure}
+
+\section{Synthèse des résultats}
+\begin{table}[H]
+\centering
+\caption{Synthèse des six expériences.}
+\label{tab:synthese}
+\small
+\begin{tabularx}{\textwidth}{l l Y}
+\toprule
+\textbf{Expérience} & \textbf{Résultat clé} & \textbf{Enseignement} \\
+\midrule
+Une image & 7 comptées pour 6 & Les occlusions créent de faux objets \\
+Dossier Penn-Fudan & MAE 3,74, biais +3,74 & Le modèle COCO compte les passants non annotés \\
+Vidéo & Compte qui saute de 0 à 4 & Sans suivi, le compte vidéo est instable \\
+Affinage & Perte 2,83 $\rightarrow$ 0,78 & L'entraînement converge, même court \\
+\rowcolor{fondligne}
+Test Penn-Fudan & MAE 0,97 $\rightarrow$ 0,27 & Affinage + bon seuil = comptage fiable \\
+COCO val2017 & MAE person 2,17, car 4,42 & L'erreur grandit avec la densité \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\chapter{Discussion, limites et conclusion}\label{chap:discussion}
+% =====================================================================
+
+Mask R-CNN compte bien les objets de taille moyenne et peu nombreux, et donne en plus leur
+position et leur forme. Les expériences montrent que ses erreurs viennent surtout des
+occlusions, de la définition de l'objet, des petits objets et des scènes denses.
+
+\section{Limites}
+\begin{table}[H]
+\centering
+\caption{Limites observées dans le projet et pistes de solution.}
+\label{tab:limites}
+\small
+\begin{tabularx}{\textwidth}{l Y Y}
+\toprule
+\textbf{Limite} & \textbf{Observé dans le projet} & \textbf{Piste de solution} \\
+\midrule
+Occlusion & Démonstration : bras croisés comptés comme une 7\textsuperscript{e} personne & Données avec occlusions, Mask2Former \\
+Définition de l'objet & Penn-Fudan : passants lointains comptés mais non annotés & Affinage sur le domaine, seuil adapté (fait ici) \\
+Petits objets & Vidéo : voitures lointaines avec un score proche de \tauv & Image d'entrée plus grande, découpage en tuiles \\
+Vidéo & Compte qui saute sans suivi des objets & Suivi multi-objets (Kalman + algorithme hongrois) \\
+Scènes denses & COCO : erreurs de $-13$ à $+23$ au-delà de 10 personnes & Cartes de densité (CSRNet~\cite{li2018csrnet}) \\
+Vitesse & $\approx$ 7 s par image et 2 h 40 d'affinage sur CPU & GPU, modèles en une étape (YOLACT, YOLOv8-seg) \\
+Taille des tests & 30 images de test, 3 époques, 3 images pour bird et sheep & Plus de données et d'époques sur GPU \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Perspectives}
+\begin{itemize}
+  \item \textbf{Entraîner plus longtemps} sur GPU (10 époques, mini-lot de 2), comme prévu
+        dans \code{train\_pennfudan.m}.
+  \item \textbf{Suivi multi-objets} en vidéo pour compter des passages (voitures
+        franchissant une ligne).
+  \item \textbf{Autres domaines} : pommes (MinneApple), cellules (DSB 2018), voitures vues
+        du ciel (CARPK).
+  \item \textbf{Modèles récents} : comparer avec SOLOv2 ou Mask2Former (entraînés sous
+        PyTorch, puis importés dans MATLAB au format ONNX).
+  \item \textbf{SAM + détecteur} pour compter des classes nouvelles sans annoter de masques.
+\end{itemize}
+
+\section{Conclusion}
+Ce projet montre qu'un compteur d'objets fiable se construit simplement avec la
+segmentation d'instances : chaque objet détecté au-dessus du seuil compte pour un. Sous
+MATLAB, le modèle Mask R-CNN pré-entraîné sur COCO compte déjà 80 classes sans
+entraînement, sur une image, un dossier ou une vidéo.
+
+Les expériences montrent cependant qu'un modèle pré-entraîné peut bien détecter et mal
+compter : sur Penn-Fudan, il trouve les piétons (rappel de 98,5\,\%) mais compte aussi ceux
+que le jeu de données n'annote pas. L'affinage sur seulement 120 images, même réduit à
+3 époques sur CPU, et le choix du seuil sur la validation divisent l'erreur de comptage par
+3,6 (MAE de 0,97 à 0,27 piéton par image). La méthode d'évaluation utilisée (\tauv{}
+choisi sur la validation, MAE et RMSE pour le compte, précision, rappel et AP pour la
+détection) permet de mesurer objectivement cette amélioration et d'identifier les limites
+restantes : occlusions, petits objets, vidéo sans suivi et scènes denses.
+
+% =====================================================================
+%  BIBLIOGRAPHIE
+% =====================================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Bibliographie}
+
+\bibitem{he2017mask}
+K.~He, G.~Gkioxari, P.~Dollár, R.~Girshick.
+\newblock Mask R-CNN.
+\newblock \emph{ICCV}, 2017. \url{https://arxiv.org/abs/1703.06870}
+
+\bibitem{girshick2014rcnn}
+R.~Girshick, J.~Donahue, T.~Darrell, J.~Malik.
+\newblock Rich feature hierarchies for accurate object detection and semantic segmentation.
+\newblock \emph{CVPR}, 2014. \url{https://arxiv.org/abs/1311.2524}
+
+\bibitem{girshick2015fast}
+R.~Girshick.
+\newblock Fast R-CNN.
+\newblock \emph{ICCV}, 2015. \url{https://arxiv.org/abs/1504.08083}
+
+\bibitem{ren2015faster}
+S.~Ren, K.~He, R.~Girshick, J.~Sun.
+\newblock Faster R-CNN: Towards real-time object detection with region proposal networks.
+\newblock \emph{NeurIPS}, 2015. \url{https://arxiv.org/abs/1506.01497}
+
+\bibitem{lin2017fpn}
+T.-Y.~Lin, P.~Dollár, R.~Girshick, K.~He, B.~Hariharan, S.~Belongie.
+\newblock Feature pyramid networks for object detection.
+\newblock \emph{CVPR}, 2017. \url{https://arxiv.org/abs/1612.03144}
+
+\bibitem{he2016resnet}
+K.~He, X.~Zhang, S.~Ren, J.~Sun.
+\newblock Deep residual learning for image recognition.
+\newblock \emph{CVPR}, 2016. \url{https://arxiv.org/abs/1512.03385}
+
+\bibitem{kirillov2020pointrend}
+A.~Kirillov, Y.~Wu, K.~He, R.~Girshick.
+\newblock PointRend: Image segmentation as rendering.
+\newblock \emph{CVPR}, 2020. \url{https://arxiv.org/abs/1912.08193}
+
+\bibitem{bolya2019yolact}
+D.~Bolya, C.~Zhou, F.~Xiao, Y.~J.~Lee.
+\newblock YOLACT: Real-time instance segmentation.
+\newblock \emph{ICCV}, 2019. \url{https://arxiv.org/abs/1904.02689}
+
+\bibitem{wang2020solov2}
+X.~Wang, R.~Zhang, T.~Kong, L.~Li, C.~Shen.
+\newblock SOLOv2: Dynamic and fast instance segmentation.
+\newblock \emph{NeurIPS}, 2020. \url{https://arxiv.org/abs/2003.10152}
+
+\bibitem{cheng2022mask2former}
+B.~Cheng, I.~Misra, A.~G.~Schwing, A.~Kirillov, R.~Girdhar.
+\newblock Masked-attention mask transformer for universal image segmentation.
+\newblock \emph{CVPR}, 2022. \url{https://arxiv.org/abs/2112.01527}
+
+\bibitem{kirillov2023sam}
+A.~Kirillov et al.
+\newblock Segment anything.
+\newblock \emph{ICCV}, 2023. \url{https://arxiv.org/abs/2304.02643}
+
+\bibitem{lempitsky2010count}
+V.~Lempitsky, A.~Zisserman.
+\newblock Learning to count objects in images.
+\newblock \emph{NeurIPS}, 2010.
+
+\bibitem{li2018csrnet}
+Y.~Li, X.~Zhang, D.~Chen.
+\newblock CSRNet: Dilated convolutional neural networks for understanding the highly congested scenes.
+\newblock \emph{CVPR}, 2018. \url{https://arxiv.org/abs/1802.10062}
+
+\bibitem{ranjan2021count}
+V.~Ranjan, U.~Sharma, T.~Nguyen, M.~Hoai.
+\newblock Learning to count everything.
+\newblock \emph{CVPR}, 2021. \url{https://arxiv.org/abs/2104.08391}
+
+\bibitem{hsieh2017carpk}
+M.-R.~Hsieh, Y.-L.~Lin, W.~H.~Hsu.
+\newblock Drone-based object counting by spatially regularized regional proposal network.
+\newblock \emph{ICCV}, 2017. \url{https://arxiv.org/abs/1707.05972}
+
+\bibitem{hani2020minneapple}
+N.~Häni, P.~Roy, V.~Isler.
+\newblock MinneApple: A benchmark dataset for apple detection and segmentation.
+\newblock \emph{IEEE Robotics and Automation Letters}, 2020. \url{https://arxiv.org/abs/1909.06441}
+
+\bibitem{lin2014coco}
+T.-Y.~Lin et al.
+\newblock Microsoft COCO: Common objects in context.
+\newblock \emph{ECCV}, 2014. \url{https://arxiv.org/abs/1405.0312}
+
+\bibitem{wang2007pennfudan}
+L.~Wang, J.~Shi, G.~Song, I.~Shen.
+\newblock Object detection combining recognition and segmentation.
+\newblock \emph{ACCV}, 2007. Base Penn-Fudan : \url{https://www.cis.upenn.edu/~jshi/ped_html/}
+
+\bibitem{cordts2016cityscapes}
+M.~Cordts et al.
+\newblock The Cityscapes dataset for semantic urban scene understanding.
+\newblock \emph{CVPR}, 2016. \url{https://arxiv.org/abs/1604.01685}
+
+\bibitem{gupta2019lvis}
+A.~Gupta, P.~Dollár, R.~Girshick.
+\newblock LVIS: A dataset for large vocabulary instance segmentation.
+\newblock \emph{CVPR}, 2019. \url{https://arxiv.org/abs/1908.03195}
+
+\bibitem{caicedo2019dsb}
+J.~C.~Caicedo et al.
+\newblock Nucleus segmentation across imaging experiments: the 2018 Data Science Bowl.
+\newblock \emph{Nature Methods}, 2019.
+
+\bibitem{matlabmaskrcnn}
+MathWorks.
+\newblock Documentation : \code{maskrcnn}, \code{segmentObjects}, \code{trainMaskRCNN} ;
+Getting Started with Mask R-CNN for Instance Segmentation.
+\newblock \url{https://www.mathworks.com/help/vision/ug/getting-started-with-mask-r-cnn-for-instance-segmentation.html}
+
+\end{thebibliography}
+
+% =====================================================================
+%  ANNEXES
+% =====================================================================
+\appendix
+
+\chapter{Code source principal}
+
+\section{Le compteur : \texorpdfstring{\code{countObjects.m}}{countObjects.m}}\label{ann:count}
+\lstinputlisting{code/countObjects.m}
+
+\section{Lecture de Penn-Fudan : \texorpdfstring{\code{pennFudanRead.m}}{pennFudanRead.m}}
+\lstinputlisting{code/pennFudanRead.m}
+
+\section{Affinage : \texorpdfstring{\code{train\_pennfudan.m}}{train\_pennfudan.m}}
+\lstinputlisting{code/train_pennfudan.m}
+
+\section{Métriques : \texorpdfstring{\code{countingMetrics.m}}{countingMetrics.m} et \texorpdfstring{\code{matchMasks.m}}{matchMasks.m}}
+\lstinputlisting{code/countingMetrics.m}
+\lstinputlisting{code/matchMasks.m}
+
+\section{Évaluation : \texorpdfstring{\code{evaluate\_counting.m}}{evaluate\_counting.m}}
+\lstinputlisting{code/evaluate_counting.m}
+
+\end{document}

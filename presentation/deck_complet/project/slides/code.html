@@ -1,0 +1,31 @@
+<section id="code" class="alt">
+<div class="head">
+<p class="eyebrow">Organisation du code</p>
+<h2>Une fonction centrale, utilisée partout</h2>
+</div>
+<div class="row">
+<div class="code" style="width:700px">
+<p class="cm">% cœur du comptage : countObjects.m</p>
+<p class="ln">net = maskrcnn("resnet50-coco");</p>
+<p class="ln">I = imread("image.jpg");</p>
+<p class="ln">R = countObjects(net, I, ...</p>
+<p class="ln">    Threshold=0.5, Classes="person");</p>
+<p class="ln">R.total     % nombre d'objets</p>
+<p class="ln">R.counts    % tableau par classe</p>
+<p class="cm">% image annotée : showCounts.m</p>
+<p class="ln">imshow(showCounts(I, R))</p>
+</div>
+<div class="side">
+<table>
+<tr><th style="width:30%">Rôle</th><th style="width:70%">Fichiers</th></tr>
+<tr style="background:#FBEFE6"><td>Cœur</td><td>countObjects, showCounts</td></tr>
+<tr><td>Démos</td><td>demo_count_image, count_folder, count_video</td></tr>
+<tr><td>Données</td><td>download_datasets, pennFudanRead, prepare_pennfudan</td></tr>
+<tr><td>Affinage</td><td>train_pennfudan</td></tr>
+<tr><td>Évaluation</td><td>matchMasks, countingMetrics, averagePrecision, evaluate_counting, evaluate_coco</td></tr>
+</table>
+</div>
+</div>
+<p class="note">countObjects : segmentObjects → filtre de classe → masques &lt; 50 px retirés → doublons (IoU masque &gt; 0,7) supprimés → total et tableau.</p>
+<aside>Le code est organisé autour d’une seule fonction, countObjects. Elle appelle Mask R-CNN, garde la bonne classe, enlève les petits masques et les doublons, puis renvoie le total et un tableau par classe. Tous les autres scripts l’utilisent : la démo, le dossier, la vidéo et l’évaluation. showCounts dessine les masques colorés et le total sur l’image.</aside>
+</section>

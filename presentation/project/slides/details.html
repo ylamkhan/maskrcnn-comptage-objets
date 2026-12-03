@@ -1,0 +1,13 @@
+<section id="details" class="alt">
+<div class="head">
+<p class="eyebrow">Les détails qui comptent</p>
+<h2>RoIAlign et une perte par objet rendent les masques précis</h2>
+</div>
+<div class="cols3">
+<div class="card"><h3>RoIAlign</h3><p class="txt">Découpe chaque région sans arrondir les coordonnées (interpolation bilinéaire). RoI Pooling arrondissait : masques décalés de quelques pixels.</p></div>
+<div class="card"><h3>Masque par classe</h3><p class="txt">La tête prédit un masque 28×28 par classe ; on garde celui de la classe prédite, puis on l’agrandit à la taille de la boîte.</p></div>
+<div class="card"><h3>Perte totale</h3><p class="txt">Somme de trois termes : entropie croisée (classe), smooth L1 (boîte), entropie croisée binaire par pixel (masque).</p></div>
+</div>
+<p class="formula">L = L_cls + L_box + L_mask</p>
+<aside>Deux idées rendent Mask R-CNN précis. RoIAlign ne fait pas d’arrondi quand il découpe une région, donc le masque tombe exactement sur l’objet. Et la perte du masque est calculée seulement pour la vraie classe : la classification décide de la classe, la tête masque décide seulement de la forme.</aside>
+</section>

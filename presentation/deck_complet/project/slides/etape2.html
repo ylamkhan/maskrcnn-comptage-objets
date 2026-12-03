@@ -1,0 +1,17 @@
+<section id="etape2" class="alt">
+<div class="head">
+<p class="eyebrow">Étape 3 · Un dossier · Penn-Fudan, 170 images</p>
+<h2>Le modèle COCO compte 2,5 fois trop de piétons</h2>
+</div>
+<div class="row">
+<div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:28px">
+<div class="card" style="--i:0"><p class="big">1 058</p><p class="lab">personnes comptées</p></div>
+<div class="card blue" style="--i:1"><p class="big">423</p><p class="lab">piétons annotés (vérité terrain)</p></div>
+<div class="card" style="--i:2"><p class="big">3,74</p><p class="lab">MAE : erreur moyenne par image · biais +3,74</p></div>
+<div class="card" style="--i:3"><p class="big">17,6 %</p><p class="lab">images comptées exactement · RMSE 5,71</p></div>
+</div>
+<div class="shot" style="--i:4;flex-direction:column;gap:8px"><img src="/_blob/b8429714917b574609b833779a1ebcac" alt="Rue avec vélos : deux piétons au premier plan, et beaucoup de petits masques sur des personnes au loin ; total affiché 23" style="width:465px;height:441px;object-fit:contain"><p style="font-size:24px;color:#C9D3E6;text-align:center">FudanPed00009 : 23 comptés, 2 annotés</p></div>
+</div>
+<p class="note">Biais = MAE : le modèle n’oublie presque personne, il ajoute. Les ajouts sont surtout des personnes lointaines que Penn-Fudan n’annote pas.</p>
+<aside>Troisième étape : tout le dossier Penn-Fudan, 170 images, avec le modèle COCO, sans entraînement. Il compte 1058 personnes alors que le jeu en annote 423. L’erreur moyenne est de 3,74 personnes par image, et le biais est aussi de plus 3,74 : donc le modèle n’oublie presque jamais, il ajoute. Dans l’image de droite, il trouve 23 personnes alors que seulement 2 sont annotées. La plupart sont de vraies personnes au loin. Le modèle et le jeu de données ne sont pas d’accord sur ce qu’est un piéton. C’est la raison de l’affinage.</aside>
+</section>

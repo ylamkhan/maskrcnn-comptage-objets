@@ -1,0 +1,15 @@
+<section id="taches">
+<div class="head">
+<p class="eyebrow">Notions de base</p>
+<h2>Seule la segmentation d’instances donne un masque par objet</h2>
+</div>
+<table>
+<tr><th style="width:24%">Tâche</th><th style="width:30%">Question</th><th style="width:28%">Sortie</th><th style="width:18%">Compter ?</th></tr>
+<tr><td>Classification</td><td>Que contient l’image ?</td><td>Une étiquette</td><td>Non</td></tr>
+<tr><td>Détection</td><td>Où sont les objets ?</td><td>Boîte + classe + score</td><td>Oui, imparfait</td></tr>
+<tr><td>Segmentation sémantique</td><td>Quelle classe par pixel ?</td><td>Carte de classes</td><td>Non : objets fusionnés</td></tr>
+<tr style="background:#FBEFE6"><td>Segmentation d’instances</td><td>Quel objet par pixel ?</td><td>Masque + classe + score</td><td>Oui, objet par objet</td></tr>
+</table>
+<p class="note">Vocabulaire : masque = image binaire d’un objet · score = confiance de 0 à 1 · IoU = recouvrement entre deux masques (0 à 1) · NMS = suppression des doublons</p>
+<aside>Quatre tâches de vision. La classification donne une étiquette pour toute l’image. La détection donne des boîtes. La segmentation sémantique colorie chaque pixel par classe, mais deux personnes collées deviennent une seule tache. La segmentation d’instances donne un masque séparé pour chaque objet : c’est celle qu’il faut pour compter.</aside>
+</section>

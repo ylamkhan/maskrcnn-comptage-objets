@@ -1,0 +1,12 @@
+<section id="conclusion" class="dark">
+<p class="eyebrow">Conclusion</p>
+<div class="spacer"></div>
+<h1>Un masque par objet, un objet par masque : le comptage devient mesurable.</h1>
+<div class="spacer"></div>
+<div class="cols3">
+<div class="card" style="--i:0"><h3>Fait</h3><p class="txt">Comptage sous MATLAB sur image, dossier et vidéo, avec un seul code réutilisé.</p></div>
+<div class="card" style="--i:1"><h3>Appris</h3><p class="txt">Le modèle COCO compte bien des personnes, mais pas selon la définition du jeu de données.</p></div>
+<div class="card" style="--i:2"><h3>Prouvé</h3><p class="txt">Affinage + seuil choisi sur la validation : MAE de test 0,97 → 0,27, précision 69 % → 94 %.</p></div>
+</div>
+<aside>En conclusion. La segmentation d’instances transforme le comptage en un problème simple : compter les masques. J’ai construit sous MATLAB un outil qui compte sur une image, un dossier et une vidéo. J’ai appris qu’un modèle pré-entraîné peut être bon et pourtant mal compter, parce que sa définition de l’objet n’est pas celle du jeu de données. Et j’ai montré, avec des métriques sur le test, que l’affinage et un bon seuil réduisent l’erreur.</aside>
+</section>

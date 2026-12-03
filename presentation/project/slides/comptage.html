@@ -1,0 +1,20 @@
+<section id="comptage">
+<div class="head">
+<p class="eyebrow">Méthode de comptage</p>
+<h2>Le nombre d’objets = le nombre de masques gardés</h2>
+</div>
+<p class="formula">N = nombre de détections de la classe avec score ≥ τ</p>
+<div class="flow">
+<div class="step"><h3>1. Image</h3><p class="txt">RGB, gris → 3 canaux</p></div>
+<x-connector class="arrow" head="end"></x-connector>
+<div class="step"><h3>2. Mask R-CNN</h3><p class="txt">masques, classes, scores</p></div>
+<x-connector class="arrow" head="end"></x-connector>
+<div class="step"><h3>3. Filtrer</h3><p class="txt">score ≥ τ, classe, taille ≥ 50 px</p></div>
+<x-connector class="arrow" head="end"></x-connector>
+<div class="step"><h3>4. Doublons</h3><p class="txt">IoU masques &gt; 0,7 → un seul</p></div>
+<x-connector class="arrow" head="end"></x-connector>
+<div class="step hl"><h3>5. Compter</h3><p class="txt">total + tableau par classe</p></div>
+</div>
+<p class="lead">Le seuil τ règle le compromis : trop bas → doublons et fausses alarmes ; trop haut → objets oubliés. On le choisit sur la validation.</p>
+<aside>La règle est simple : chaque détection dont le score dépasse le seuil tau compte pour un. Avant de compter, on filtre par classe, on enlève les tout petits masques qui sont souvent du bruit, et on supprime les doublons quand deux masques se recouvrent beaucoup. Le seuil tau est le paramètre principal : on le choisit sur l’ensemble de validation pour minimiser l’erreur.</aside>
+</section>

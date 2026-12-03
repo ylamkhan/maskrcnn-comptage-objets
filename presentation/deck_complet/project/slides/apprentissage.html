@@ -1,0 +1,42 @@
+<section id="apprentissage">
+<div class="head">
+<p class="eyebrow">Étape 4 · Courbe d’apprentissage</p>
+<h2>La perte baisse au fil des 3 époques</h2>
+</div>
+<div class="row">
+<div class="chartbox" style="--i:0">
+<div class="chart">
+<svg aria-label="Courbe de la perte totale et de la perte du masque sur 360 itérations : la perte totale passe de 2,8 à environ 0,8 avec des pics, la perte du masque baisse lentement de 0,58 à 0,49" width="1000" height="560" viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg">
+<line x1="80" y1="340" x2="980" y2="340" stroke="#E4E0D6" stroke-width="2"/>
+<line x1="80" y1="180" x2="980" y2="180" stroke="#E4E0D6" stroke-width="2"/>
+<line x1="80" y1="20" x2="980" y2="20" stroke="#E4E0D6" stroke-width="2"/>
+<line x1="380" y1="20" x2="380" y2="500" stroke="#B8B2A3" stroke-width="2" stroke-dasharray="8 8"/>
+<line x1="680" y1="20" x2="680" y2="500" stroke="#B8B2A3" stroke-width="2" stroke-dasharray="8 8"/>
+<line x1="80" y1="500" x2="980" y2="500" stroke="#8A93A6" stroke-width="2"/>
+<polyline fill="none" stroke="#C2410C" stroke-width="5" stroke-linejoin="round" points="130,47 180,35 230,347 280,240 330,317 380,392 430,296 480,391 530,371 580,238 630,359 680,380 730,401 780,401 830,386 880,253 930,284 980,376"/>
+<polyline fill="none" stroke="#2563A8" stroke-width="5" stroke-linejoin="round" points="130,407 180,412 230,410 280,409 330,410 380,417 430,408 480,415 530,410 580,414 630,413 680,419 730,412 780,416 830,413 880,416 930,415 980,422"/>
+</svg>
+<p class="tk tky" style="left:-8px;top:483px">0</p>
+<p class="tk tky" style="left:-8px;top:323px">1</p>
+<p class="tk tky" style="left:-8px;top:163px">2</p>
+<p class="tk tky" style="left:-8px;top:3px">3</p>
+<p class="tk tkx" style="left:40px;top:512px">0</p>
+<p class="tk tkx" style="left:340px;top:512px">120</p>
+<p class="tk tkx" style="left:640px;top:512px">240</p>
+<p class="tk tkx" style="left:940px;top:512px">360</p>
+<p class="lg" style="left:640px;top:40px;color:#C2410C">Perte totale</p>
+<p class="lg" style="left:640px;top:80px;color:#2563A8">Perte du masque</p>
+<p class="tk tkx" style="left:170px;top:454px;width:120px">Époque 1</p>
+<p class="tk tkx" style="left:470px;top:454px;width:120px">Époque 2</p>
+<p class="tk tkx" style="left:770px;top:454px;width:120px">Époque 3</p>
+</div>
+<p class="axis">Itération (mini-lot de 1 image)</p>
+</div>
+<div class="side">
+<div class="card hl" style="--i:1"><p class="big">2,83 → 0,78</p><p class="lab">perte totale, première et dernière mesure</p></div>
+<div class="card" style="--i:2"><h3>Une courbe bruitée</h3><p class="txt">Avec une seule image par itération, la perte dépend de l’image tirée : les pics viennent surtout du RPN.</p></div>
+<div class="card" style="--i:3"><h3>Test rapide</h3><p class="txt">Une image de test : 3 piétons réels, 5 prédits à τ = 0,5.</p></div>
+</div>
+</div>
+<aside>Voici la courbe d’apprentissage. En orange, la perte totale : elle commence à 2,8 et finit autour de 0,8. Elle est bruitée, avec des pics, parce que chaque itération ne voit qu’une seule image : si l’image est difficile, la perte monte. Les pics viennent surtout du RPN, la partie qui propose les régions. En bleu, la perte du masque baisse lentement, de 0,58 à 0,49. À la fin, un test rapide sur une image donne 5 piétons pour 3 réels : le seuil 0,5 est trop bas, d’où l’étape suivante.</aside>
+</section>

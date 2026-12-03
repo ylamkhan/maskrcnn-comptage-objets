@@ -1,0 +1,21 @@
+<section id="matlab" class="alt">
+<div class="head">
+<p class="eyebrow">Implémentation MATLAB</p>
+<h2>Trois fonctions de la Computer Vision Toolbox suffisent</h2>
+</div>
+<div class="cols2">
+<div class="code">
+<p class="cm">% réseau pré-entraîné sur COCO</p>
+<p class="ln">net = maskrcnn("resnet50-coco");</p>
+<p class="ln">I = imread("image.jpg");</p>
+<p class="cm">% masques HxWxN, classes, scores</p>
+<p class="ln">[masks,labels,scores] = ...</p>
+<p class="ln">  segmentObjects(net,I,Threshold=0.5);</p>
+<p class="cm">% comptage d'une classe</p>
+<p class="ln">n = nnz(labels == "person")</p>
+</div>
+<div class="card"><h3>Le code du projet</h3><p class="txt"><b>countObjects.m</b> : filtres, doublons, tableau par classe</p><p class="txt"><b>count_folder / count_video</b> : CSV, MP4, courbe</p><p class="txt"><b>train_pennfudan.m</b> : affinage avec trainMaskRCNN</p><p class="txt"><b>evaluate_counting / evaluate_coco</b> : métriques</p></div>
+</div>
+<p class="note">Requis : MATLAB R2022b+, Deep Learning + Computer Vision + Image Processing Toolbox, add-on « Mask R-CNN Instance Segmentation ».</p>
+<aside>Sous MATLAB, trois fonctions font tout : maskrcnn crée le réseau, segmentObjects fait la prédiction, trainMaskRCNN entraîne. Le cœur du comptage tient en quatre lignes. Mon code ajoute les filtres, la suppression des doublons, le traitement de dossiers et de vidéos, l’entraînement et l’évaluation.</aside>
+</section>

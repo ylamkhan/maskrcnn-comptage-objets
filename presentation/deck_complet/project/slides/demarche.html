@@ -1,0 +1,17 @@
+<section id="demarche" class="alt">
+<div class="head">
+<p class="eyebrow">Démarche</p>
+<h2>Six étapes, du réseau pré-entraîné à l’évaluation chiffrée</h2>
+</div>
+<div class="spacer"></div>
+<div class="road">
+<div class="stage" style="--i:0"><p class="n">1</p><h3>Installer et vérifier</h3><p class="file">setup_check.m</p><p class="txt">Toolboxes, modèle COCO, GPU ou CPU</p></div>
+<div class="stage" style="--i:1"><p class="n">2</p><h3>Compter sur une image</h3><p class="file">demo_count_image.m</p><p class="txt">Masques, total, effet du seuil τ</p></div>
+<div class="stage" style="--i:2"><p class="n">3</p><h3>Dossier et vidéo</h3><p class="file">count_folder.m · count_video.m</p><p class="txt">170 images Penn-Fudan, trafic routier</p></div>
+<div class="stage" style="--i:3"><p class="n">4</p><h3>Affiner le modèle</h3><p class="file">train_pennfudan.m</p><p class="txt">80 classes → 1 classe « pedestrian »</p></div>
+<div class="stage" style="--i:4"><p class="n">5</p><h3>Choisir τ et évaluer</h3><p class="file">evaluate_counting.m</p><p class="txt">Validation, puis test : MAE, F1, AP</p></div>
+<div class="stage" style="--i:5"><p class="n">6</p><h3>Tester sur COCO</h3><p class="file">evaluate_coco.m</p><p class="txt">4 classes, erreur selon la densité</p></div>
+</div>
+<div class="spacer"></div>
+<aside>Ma démarche a six étapes. Un : installer MATLAB et les toolboxes, et vérifier que tout marche. Deux : compter les objets sur une seule image. Trois : passer à un dossier entier et à une vidéo. Quatre : affiner le modèle sur les piétons de Penn-Fudan. Cinq : choisir le seuil sur la validation et évaluer sur le test. Six : vérifier le modèle sur COCO avec plusieurs classes. Chaque étape correspond à un script MATLAB.</aside>
+</section>

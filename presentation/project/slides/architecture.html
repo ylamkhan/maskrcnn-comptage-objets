@@ -1,0 +1,25 @@
+<section id="architecture">
+<div class="head">
+<p class="eyebrow">Architecture</p>
+<h2>Deux étapes : proposer des régions, puis classer et dessiner chacune</h2>
+</div>
+<div class="flow">
+<div class="step"><h3>Image</h3><p class="txt">H × W × 3</p></div>
+<x-connector class="arrow" head="end"></x-connector>
+<div class="step"><h3>ResNet-50 + FPN</h3><p class="txt">extrait les motifs</p></div>
+<x-connector class="arrow" head="end"></x-connector>
+<div class="step"><h3>RPN</h3><p class="txt">régions candidates</p></div>
+<x-connector class="arrow" head="end"></x-connector>
+<div class="step"><h3>RoIAlign</h3><p class="txt">découpe chaque région</p></div>
+<x-connector class="arrow" head="end"></x-connector>
+<div class="step"><h3>Têtes</h3><p class="txt">classe, boîte, masque 28×28</p></div>
+<x-connector class="arrow" head="end"></x-connector>
+<div class="step hl"><h3>Comptage</h3><p class="txt">N = nb(score ≥ τ)</p></div>
+</div>
+<div class="cols3">
+<div class="card"><h3>Backbone + FPN</h3><p class="txt">ResNet-50 transforme l’image en cartes de caractéristiques à plusieurs échelles.</p></div>
+<div class="card"><h3>RPN</h3><p class="txt">Des « anchors » partout dans l’image ; le RPN dit « objet ou fond » pour chacune.</p></div>
+<div class="card"><h3>Têtes parallèles</h3><p class="txt">Une tête donne classe + boîte, l’autre le masque de l’objet.</p></div>
+</div>
+<aside>L’image passe dans ResNet-50 avec FPN, qui extrait les caractéristiques. Le RPN propose des régions qui contiennent peut-être un objet. RoIAlign découpe chaque région en une petite carte de taille fixe. Deux têtes travaillent en parallèle : l’une donne la classe et la boîte, l’autre le masque. Notre ajout est la dernière case : on compte les masques dont le score dépasse le seuil.</aside>
+</section>

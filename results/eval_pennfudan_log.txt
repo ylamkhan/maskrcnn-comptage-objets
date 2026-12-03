@@ -1,0 +1,9 @@
+COCO pre-entraine : meilleur tau = 0.90 (MAE val = 1.00)
+Affine Penn-Fudan : meilleur tau = 0.75 (MAE val = 0.70)
+          Modele           Tau       MAE       RMSE       Biais     Exactitude_pct    Precision_pct    Rappel_pct    F1_pct    AP50_pct
+    ___________________    ____    _______    _______    _______    ______________    _____________    __________    ______    ________
+
+    "COCO pre-entraine"     0.9    0.96667     2.0248    0.96667        56.667            68.75          98.507      80.982     98.584 
+    "Affine Penn-Fudan"    0.75    0.26667    0.63246          0            80            94.03           94.03       94.03     98.227 
+
+Resultats enregistres dans results/evaluation_pennfudan.csv

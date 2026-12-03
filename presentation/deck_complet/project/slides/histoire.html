@@ -1,0 +1,15 @@
+<section id="histoire" class="alt">
+<div class="head">
+<p class="eyebrow">État de l’art</p>
+<h2>Mask R-CNN ajoute une branche masque à Faster R-CNN</h2>
+</div>
+<div class="cols5">
+<div class="card"><p class="big">2014</p><h3>R-CNN</h3><p class="txt">2000 régions, un CNN par région : très lent</p></div>
+<div class="card"><p class="big">2015</p><h3>Fast R-CNN</h3><p class="txt">Un seul CNN pour toute l’image + RoI Pooling</p></div>
+<div class="card"><p class="big">2015</p><h3>Faster R-CNN</h3><p class="txt">Les régions sont proposées par un réseau, le RPN</p></div>
+<div class="card"><p class="big">2017</p><h3>FPN</h3><p class="txt">Pyramide multi-échelles : meilleurs petits objets</p></div>
+<div class="card hl"><p class="big">2017</p><h3>Mask R-CNN</h3><p class="txt">+ branche masque + RoIAlign (He et al., ICCV)</p></div>
+</div>
+<p class="note">Après : YOLACT, SOLOv2 (temps réel) · Mask2Former (transformers) · SAM (segmente tout, sans classe)</p>
+<aside>Mask R-CNN est le résultat d’une évolution. R-CNN passait chaque région dans un réseau : très lent. Fast R-CNN calcule les caractéristiques une seule fois. Faster R-CNN apprend à proposer les régions avec le RPN. FPN gère plusieurs échelles. Enfin Mask R-CNN ajoute une branche qui dessine le masque de chaque objet, et RoIAlign pour que les masques soient bien alignés.</aside>
+</section>

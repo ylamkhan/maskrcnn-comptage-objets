@@ -1,0 +1,18 @@
+<section id="limites">
+<div class="head">
+<p class="eyebrow">Limites</p>
+<h2>Les limites observées dans nos résultats</h2>
+</div>
+<div class="spacer"></div>
+<table style="font-size:26px">
+<tr><th style="width:22%">Limite</th><th style="width:42%">Observé dans le projet</th><th style="width:36%">Piste de solution</th></tr>
+<tr><td>Occlusion</td><td>Démo : bras croisés = 7ᵉ personne</td><td>Données avec occlusions</td></tr>
+<tr><td>Définition</td><td>Passants lointains non annotés</td><td>Affinage, seuil τ adapté</td></tr>
+<tr><td>Petits objets</td><td>Voitures lointaines, score ≈ τ</td><td>Image plus grande, tuiles</td></tr>
+<tr><td>Vidéo</td><td>Compte qui saute, sans suivi</td><td>Suivi (Kalman, SORT)</td></tr>
+<tr><td>Vitesse CPU</td><td>≈ 7 s par image, 2 h 40 d’affinage</td><td>GPU, YOLOv8-seg</td></tr>
+<tr><td>Foules denses</td><td>Non testé</td><td>Cartes de densité (CSRNet)</td></tr>
+</table>
+<div class="spacer"></div>
+<aside>Les limites. Chacune a été vue dans mes expériences. L’occlusion : la septième personne de la démo. La définition de l’objet : le modèle COCO compte des passants lointains que Penn-Fudan n’annote pas. Les petits objets : les voitures lointaines de la vidéo. La vidéo : sans suivi, le compte saute. La vitesse : sur CPU, 7 secondes par image et 2 heures 40 d’entraînement. Enfin les foules très denses, que je n’ai pas testées : là il faut des méthodes par densité, comme CSRNet.</aside>
+</section>

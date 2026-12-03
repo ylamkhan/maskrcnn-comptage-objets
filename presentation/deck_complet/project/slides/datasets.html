@@ -1,0 +1,17 @@
+<section id="datasets" class="alt">
+<div class="head">
+<p class="eyebrow">Jeux de données</p>
+<h2>COCO pour le modèle de base, Penn-Fudan pour l’affinage</h2>
+</div>
+<table>
+<tr><th style="width:24%">Jeu</th><th style="width:22%">Domaine</th><th style="width:26%">Taille</th><th style="width:28%">Rôle</th></tr>
+<tr style="background:#FBEFE6"><td>MS COCO 2017</td><td>80 classes</td><td>118 k train, 5 k val</td><td>Pré-entraînement, évaluation</td></tr>
+<tr style="background:#FBEFE6"><td>Penn-Fudan</td><td>Piétons</td><td>170 images, 423 piétons</td><td>Affinage + test</td></tr>
+<tr><td>CARPK</td><td>Voitures (drone)</td><td>~1 450 images</td><td>Extension</td></tr>
+<tr><td>MinneApple</td><td>Pommes</td><td>~1 000 images</td><td>Extension</td></tr>
+<tr><td>DSB 2018</td><td>Noyaux cellulaires</td><td>~670 images</td><td>Extension</td></tr>
+<tr><td>ShanghaiTech</td><td>Foules denses</td><td>1 198 images</td><td>Limite du modèle</td></tr>
+</table>
+<p class="note">Penn-Fudan : découpage 120 train / 20 validation / 30 test, graine fixe rng(0). Vérité terrain = valeur max du masque indexé.</p>
+<aside>Le modèle MATLAB est pré-entraîné sur COCO, 80 classes. Pour montrer l’affinage, j’utilise Penn-Fudan : 170 images, 423 piétons, avec un masque par personne. Il est petit, donc facile à entraîner. Les autres jeux sont des extensions possibles selon le domaine.</aside>
+</section>

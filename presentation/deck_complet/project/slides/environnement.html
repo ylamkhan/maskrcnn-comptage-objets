@@ -1,0 +1,25 @@
+<section id="environnement">
+<div class="head">
+<p class="eyebrow">Étape 1 · Environnement</p>
+<h2>Un poste sans GPU : tout le projet tourne sur le processeur</h2>
+</div>
+<div class="cols4">
+<div class="card" style="--i:0"><h3>Logiciel</h3><p class="txt">MATLAB R2026b, licence académique</p></div>
+<div class="card" style="--i:1"><h3>Toolboxes</h3><p class="txt">Deep Learning, Computer Vision, Image Processing + modèle Mask R-CNN</p></div>
+<div class="card" style="--i:2"><h3>Matériel</h3><p class="txt">CPU 12 cœurs, 31 Go de RAM, aucun GPU</p></div>
+<div class="card hl" style="--i:3"><p class="big">≈ 7 s</p><p class="txt">par image pour une prédiction sur CPU</p></div>
+</div>
+<div class="row">
+<div class="code" style="flex:1">
+<p class="cm">% vérifier l'installation</p>
+<p class="ln">&gt;&gt; setup_check</p>
+<p class="cm">% lancer un script sans interface</p>
+<p class="ln">$ matlab -batch "count_folder"</p>
+<p class="ln">$ matlab -batch "train_pennfudan"</p>
+</div>
+<div class="side">
+<div class="card" style="--i:4"><h3>Pourquoi c’est important</h3><p class="txt">Sans GPU, l’entraînement est réduit à 3 époques et les évaluations à des sous-ensembles. Tous les temps donnés ensuite sont mesurés sur CPU.</p></div>
+</div>
+</div>
+<aside>Première étape : l’environnement. J’utilise MATLAB R2026b avec trois toolboxes et le modèle Mask R-CNN pré-entraîné. Le script setup_check vérifie que tout est installé. Mon ordinateur n’a pas de carte graphique, donc tout tourne sur le processeur : environ 7 secondes par image. C’est pour cela que j’ai réduit l’entraînement à 3 époques. J’ai lancé les scripts en ligne de commande avec matlab -batch.</aside>
+</section>

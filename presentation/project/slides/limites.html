@@ -1,0 +1,16 @@
+<section id="limites">
+<div class="head">
+<p class="eyebrow">Limites</p>
+<h2>Les erreurs viennent des occlusions, des petits objets et des foules</h2>
+</div>
+<table>
+<tr><th style="width:26%">Problème</th><th style="width:34%">Effet sur le compte</th><th style="width:40%">Solution</th></tr>
+<tr><td>Occlusion</td><td>Deux objets fusionnés : sous-comptage</td><td>Données avec occlusions, Mask2Former</td></tr>
+<tr><td>Petits objets</td><td>Objets oubliés</td><td>Image plus grande, découpage en tuiles</td></tr>
+<tr><td>Foules &gt; 100</td><td>Oublis massifs</td><td>Cartes de densité (CSRNet)</td></tr>
+<tr><td>Seuil τ</td><td>Doublons ou oublis</td><td>Choix sur la validation</td></tr>
+<tr><td>Vidéo</td><td>Même objet recompté à chaque image</td><td>Suivi multi-objets (Kalman)</td></tr>
+<tr><td>Vitesse CPU</td><td>Pas de temps réel</td><td>GPU, YOLACT, YOLOv8-seg</td></tr>
+</table>
+<aside>Mask R-CNN a des limites. Quand les objets se cachent, deux peuvent devenir un seul. Les petits objets lointains sont oubliés. Dans une foule de centaines de personnes, il vaut mieux une méthode par densité. En vidéo, il faut suivre les objets pour ne pas les recompter. Et sur CPU ce n’est pas du temps réel.</aside>
+</section>
