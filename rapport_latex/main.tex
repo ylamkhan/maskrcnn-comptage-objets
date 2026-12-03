@@ -97,16 +97,16 @@
   \par\smallskip}
 
 % =====================================================================
+\setlength{\emergencystretch}{3em}
 \begin{document}
 
 % ---------------------------------------------------------------------
-%  PAGE DE GARDE  (remplacer les champs entre crochets)
+%  PAGE DE GARDE
 % ---------------------------------------------------------------------
 \begin{titlepage}
 \centering
-{\large [Nom de l'établissement]\par}
-{\normalsize [Département / Filière]\par}
-\vspace{2.5cm}
+\includegraphics[width=0.55\linewidth]{figures/logo.png}\par
+\vspace{2cm}
 {\color{orangeacc}\rule{\linewidth}{1.2pt}\par}
 \vspace{0.6cm}
 {\Huge\bfseries\color{bleunuit} Segmentation d'instances\\[4pt] avec Mask R-CNN :\\[4pt] comptage d'objets\par}
@@ -118,8 +118,8 @@
 {\large Réalisé sous MATLAB R2026b\par}
 \vfill
 \begin{tabular}{rl}
-\textbf{Réalisé par :} & [Prénom NOM] \\[4pt]
-\textbf{Encadré par :} & [Prénom NOM de l'encadrant] \\[4pt]
+\textbf{Réalisé par :} & Youssef Lamkhantar \\[4pt]
+\textbf{Encadré par :} & M. Mounir Omari \\[4pt]
 \textbf{Année universitaire :} & 2026--2027 \\
 \end{tabular}
 \vspace{1.5cm}
@@ -531,7 +531,7 @@ le \textbf{test}.
 Logiciel & MATLAB R2026b (Update 1), licence académique \\
 Toolboxes & Deep Learning, Computer Vision, Image Processing \\
 Modèle & Add-on « Computer Vision Toolbox Model for Mask R-CNN Instance Segmentation » (\code{resnet50-coco}) \\
-Matériel & Processeur 12 cœurs, 31 Go de RAM, \textbf{aucun GPU} \\
+Matériel & Processeur 12 c\oe{}urs, 31 Go de RAM, \textbf{aucun GPU} \\
 Vitesse mesurée & $\approx$ 7 s par image pour une prédiction sur CPU \\
 Exécution & En ligne de commande : \code{matlab -batch "nom\_du\_script"} \\
 \bottomrule
@@ -572,7 +572,7 @@ Computer Vision Toolbox : \code{maskrcnn} (créer le réseau), \code{segmentObje
 \end{tabularx}
 \end{table}
 
-\section{Le cœur du compteur}
+\section{Le c\oe{}ur du compteur}
 Avec MATLAB, quelques lignes suffisent pour compter les objets d'une classe :
 
 \begin{lstlisting}[numbers=none]
@@ -638,7 +638,7 @@ Durée & --- & \textbf{2 h 40} \\
         décroissant) et compte VP, FP et FN.
   \item \code{averagePrecision.m} calcule l'AP@0,5 à partir de toutes les prédictions
         (seuil bas de 0,05).
-  \item Les résultats sont enregistrés dans \code{results/evaluation\_pennfudan.csv} et
+  \item Les résultats sont enregistrés dans \code{results/evaluation\_pennfudan.csv}\\ et
         \code{results/evaluation\_coco.csv}.
 \end{itemize}
 
