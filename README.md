@@ -33,10 +33,28 @@ Helper functions: `countObjects.m` (the counter), `showCounts.m` (drawing),
 `pennFudanRead.m` / `prepare_pennfudan.m` (dataset), `matchMasks.m`,
 `countingMetrics.m`, `averagePrecision.m` (metrics).
 
-## Important
-The code was written for the MATLAB API (maskrcnn, segmentObjects, trainMaskRCNN)
-but was **not executed** when it was written (no MATLAB on that machine).
-If a function name or option gives an error in your MATLAB version, check
-`doc segmentObjects` / `doc trainMaskRCNN` - names can change slightly between releases.
+## Trained model (no need to retrain)
+The fine-tuned model is too big for the repository (126 MB), so it is attached to the
+[v1.0 release](https://github.com/ylamkhan/maskrcnn-comptage-objets/releases/tag/v1.0).
+Download `maskrcnn_pennfudan.mat` and put it in `results/`, or run from the project folder:
+```
+gh release download v1.0 -p maskrcnn_pennfudan.mat -D results
+```
+Then `evaluate_counting.m` and `app_comptage.m` use it directly.
 
-Fill the result tables of the report with the numbers printed by steps 6 and 8.
+The datasets are not included (their licences do not allow reposting):
+run `download_datasets.m` to get them from the official sites.
+
+## Test window
+`app_comptage.m` opens a window: choose the model, load an image, set the
+threshold, click **Compter**. Masks, total and count per class are shown;
+for a Penn-Fudan image the real count and the error are shown too.
+
+## Results (test set, 30 images, 67 pedestrians)
+| Model | τ | MAE | Precision | Recall | Exact count |
+|---|---|---|---|---|---|
+| COCO pre-trained | 0.90 | 0.97 | 68.8 % | 98.5 % | 56.7 % |
+| Fine-tuned Penn-Fudan | 0.75 | 0.27 | 94.0 % | 94.0 % | 80.0 % |
+
+All steps were run on MATLAB R2026b, CPU only (~7 s per image, 2 h 40 of training).
+The full report is in `rapport_latex/main.pdf`.
